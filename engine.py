@@ -71,7 +71,19 @@ def analyse(q,vectors,margin=.03,minimum=.55):
     checks=flags(q)
     checks.extend(e['detail'] for e in result['crash_evidence'] if e['severity']=='review')
     if any(p['weakest']<minimum for p in result['alternatives']):checks.append('At least one proposed pair has weak similarity')
-    outcomes=[any(r['different'] for r in replay(p['mapping'],q['key_a'],q['key_b'])) for p in result['alternatives']]
+    # A parity witness is conditional on each proposed mapping. Keep every
+    # near-best mapping visible so reviewers can see when uncertainty changes
+    # the scoring conclusion; never collapse this into a fairness verdict.
+    for p in result['alternatives']:
+        p['credit_differences']=[r for r in replay(p['mapping'],q['key_a'],q['key_b']) if r['different']]
+    outcomes=[bool(p['credit_differences']) for p in result['alternatives']]
+    result['parity_evidence']={
+        'mapping_is_key_blind':True,
+        'best_mapping_credit_pairs':len(replay(result['best']['mapping'],q['key_a'],q['key_b']))-sum(r['different'] for r in replay(result['best']['mapping'],q['key_a'],q['key_b'])),
+        'best_mapping_credit_differences':[r for r in replay(result['best']['mapping'],q['key_a'],q['key_b']) if r['different']],
+        'alternative_outcomes':sorted(set(outcomes)),
+        'conditional_only':True,
+    }
     if checks:state='Needs bilingual review'
     elif len(set(outcomes))>1:state='Priority review'
     elif all(outcomes):state='Possible scoring conflict'

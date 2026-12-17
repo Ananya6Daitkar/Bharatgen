@@ -30,6 +30,10 @@ The committed `live-results/2026-12-17/` files are the actual run outputs, not g
 
 Imported CSV questions can now be run sequentially through the same Param 2 analysis route. The app summarizes review states and credit changes, links to each item, exports a scoped JSON audit, and reports whether every question has a resolved reviewer decision and confirmed stems. This is a review-completeness signal only; it does not certify fairness or authorize publication. The 16-case results above predate this UI workflow and are unchanged.
 
+## Parity Evidence Card
+
+The review screen now presents the top mapping and all near-best alternatives with their conditional credit differences, best-to-next cosine score gap, and explicit key-blind/conditional scope. It prioritizes review when plausible mappings disagree about whether credit changes. The card uses the existing Param 2 result and deterministic replay; it makes no additional model calls and does not turn similarity into a fairness verdict. This is an interface and evidence presentation improvement, not new measured model performance.
+
 ## Benchmark design limits
 
 `benchmark.py` builds 16 variants from four developer-authored English/Hindi option sets. Each base item appears in four layouts: original, stale-key shuffle, correctly rekeyed shuffle and distractor-only shuffle. The labels include four scoring-conflict cases and twelve no-conflict controls. This is not a representative examination sample. It does not test translation correctness, answer leakage detection accuracy or other languages. The position-only baseline is derived from the fixture permutation and is not an independent system.

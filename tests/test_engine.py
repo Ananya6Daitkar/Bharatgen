@@ -15,6 +15,8 @@ class Scoring(unittest.TestCase):
   self.assertFalse(any(r['different'] for r in replay([2,1,0,3],1,1)))
  def test_ambiguity(self):
   r=analyse(self.q,[[1,0]]*8);self.assertEqual(len(r['alternatives']),24);self.assertEqual(r['status'],'Priority review')
+  self.assertEqual(len(r['alternatives']),24);self.assertTrue(all('credit_differences' in p for p in r['alternatives']))
+  self.assertTrue(r['parity_evidence']['mapping_is_key_blind']);self.assertTrue(r['parity_evidence']['conditional_only'])
  def test_missing_vectors(self):
   with self.assertRaises(ValueError):align(self.v,[[0,0]]*4)
  def test_duplicates_abstain(self):

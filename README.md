@@ -9,6 +9,7 @@ It is built for examination authorities, assessment teams, bilingual subject-mat
 - Compare four answer choices in two language versions using BharatGen Param 2 Embedding.
 - Inspect all 16 cross-language cosine scores and the 24 possible one-to-one mappings.
 - Replay the configured answer keys against the proposed mapping and highlight pairs with different credit.
+- Show a **Parity Evidence Card** with the best mapping, every near-best alternative, conditional credit differences, and the key-blind boundary. Competing mappings that disagree on credit are marked for priority review; similarity remains uncalibrated evidence, never a fairness verdict.
 - Flag duplicate choices, selected negation/qualifier terms, differing stem numbers, option-to-stem literal overlap and low/ambiguous similarity for human review.
 - Keep run history and reviewer decisions locally; export JSON/CSV audit records.
 - Import up to 200 paired questions from CSV and run a sequential paper-level audit with an issue summary, per-item review links, completeness status and JSON export.

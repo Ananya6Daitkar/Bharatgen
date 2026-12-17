@@ -5,7 +5,7 @@ Status reflects the local project audit on 17 December 2026. **PASS** means veri
 | Requirement | Status | Evidence / action |
 |---|---|---|
 | Public GitHub repository | PASS | Pushed and verified public at `https://github.com/Ananya6Daitkar/Bharatgen` (branch `main`, latest commit verified after push). |
-| Organized, functional source | PASS | Python standard-library server, browser client, evaluation scripts, docs and tests are packaged. 19/19 offline tests pass. |
+| Organized, functional source | PASS | Python standard-library server, browser client, evaluation scripts, docs and tests are packaged. Offline tests are run for the latest commit before submission. |
 | README overview and use case | PASS | README covers problem, users, setup, architecture, limitations and product flow. |
 | Every model call and sole-model compliance | PASS | Audited the app source: one fixed BharatGen Param 2 embeddings endpoint/model; no alternate AI provider or fallback. The code uses deterministic Python for scoring and checks. |
 | Secret handling | PASS | Key entered in local UI and held in process memory; `.env`, SQLite and Python caches are ignored. No key is committed. |
@@ -13,7 +13,7 @@ Status reflects the local project audit on 17 December 2026. **PASS** means veri
 | Actual Param 2 outputs / accuracy | PASS | A complete live run recorded 16/16 exact mappings and 4/4 constructed conflicts with 0/12 control false positives. Raw outputs/metrics are committed in `evaluation/live-results/2026-12-17/`. This is a tiny smoke fixture, not independently validated accuracy. |
 | USP scope | FAIL | Core bilingual review and one-question remedy simulation work; the digital twin, cohort scoring, collective objection intelligence and verified error memory are not implemented. Leakage/crash indicators are partial and uncalibrated. |
 | Independent evaluation dataset / languages | FAIL | Current live smoke fixture has four developer-authored English/Hindi base items; it is not independently labeled and does not establish accuracy. Add reviewed items and any claimed language coverage. |
-| Major local workflows | PASS | UI provides comparison, CSV import/template, sequential paper audit summary, item review links, completeness report/export, history, replay and remedy simulation. 19 backend tests and JavaScript syntax checks pass; visual browser click-through was unavailable in this audit. |
+| Major local workflows | PASS | UI provides comparison, a parity evidence card with alternative mapping/scoring outcomes, CSV paper audit, item review links, completeness report/export, history, replay and remedy simulation. Backend tests and JavaScript syntax checks pass; visual browser click-through is not claimed here. |
 | Public live demo | PENDING | No production deployment was configured or verified. A local development server is not a public demo. Deploy only with server-side secrets and then verify workflows. |
 | Presentation link | PENDING | No current verified submission-ready presentation URL. Do not use the prior draft deck as measured-results evidence. |
 | Devpost inspiration | PASS | README links researched Devpost inspiration; `docs/competitive-inspiration.md` names verified winners, distinguishes adjacent Exam Proof without a shown award, and records which design lessons can be adapted within Param 2-only rules. |
