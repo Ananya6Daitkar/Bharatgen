@@ -98,7 +98,7 @@ node --check web/lab.js
 
 The product is motivated by the public record of multilingual examination disputes, including the NEET-UG 2018 Tamil translation case. The Supreme Court set aside the Madras High Court's across-the-board 196-mark remedy; SameMark therefore presents remedy arithmetic as conditional scenarios and never labels one outcome legally correct. See the [Supreme Court judgment](https://api.sci.gov.in/supremecourt/2018/25770/25770_2018_Judgement_22-Nov-2018.pdf).
 
-For hackathon storytelling, the team also reviewed [Transcribify on Devpost](https://devpost.com/software/transcribify-xli0no), a ConHacks 2023 third-prize education/language-access project. It is cited as inspiration for grounding an education tool in a lived language barrier; SameMark's examination-marking workflow, implementation and constrained Param 2-only stack are its own. This is not an endorsement or evidence of SameMark's performance.
+For researched Devpost winner patterns and the next recommended USP, see [competitive inspiration](docs/competitive-inspiration.md). The credits cover Transcribify, Dasko, Conduit and EmoLens, and distinguish them from adjacent non-winner Exam Proof. SameMark borrows user-centered storytelling, visible uncertainty and human control—not their model stacks.
 
 ## Submission
 
