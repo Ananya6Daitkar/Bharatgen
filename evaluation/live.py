@@ -1,5 +1,6 @@
 """Wait for the local app key and record the real sixteen-case benchmark."""
 import json
+import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -7,7 +8,7 @@ from urllib.error import HTTPError
 from urllib.request import build_opener, ProxyHandler, Request
 from benchmark import run
 
-base = "http://127.0.0.1:8775"
+base = os.environ.get("SAMEMARK_BASE_URL", "http://127.0.0.1:8775").rstrip("/")
 client = build_opener(ProxyHandler({}))
 
 def request(path, body=None):
@@ -24,7 +25,7 @@ def evaluate(question):
     return result, result["model_call"]
 
 if __name__ == "__main__":
-    print("Waiting for the key in SameMark on port 8775.", flush=True)
+    print(f"Waiting for a connected SameMark server at {base}.", flush=True)
     while not request("/api/status")["configured"]:
         time.sleep(3)
     folder = Path(__file__).parent / datetime.now(timezone.utc).strftime("run-%Y%m%dT%H%M%SZ")

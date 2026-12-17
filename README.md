@@ -7,6 +7,7 @@ It is built for examination authorities, assessment teams, bilingual subject-mat
 ## What works today
 
 - Compare four answer choices in two language versions using BharatGen Param 2 Embedding.
+- Compare **3–23 versions** in the Version Mesh: Param 2 proposes every pairwise option mapping, deterministic code checks whether those mappings compose around language triangles, and (optionally) checks whether the answer keys point to the same proposed option identity. A cycle mismatch localizes disagreement for review; it does not identify the faulty translation.
 - Start with a judge-facing problem story and documented Punjab exam dispute, then follow a three-step path: model-proposed alignment, bilingual human review, and conditional scoring replay. The linked court-case replay is a deterministic reconstruction; the built-in comparison item is a separate synthetic practice example.
 - Inspect all 16 cross-language cosine scores and the 24 possible one-to-one mappings.
 - Replay the configured answer keys against the proposed mapping and highlight pairs with different credit.
@@ -37,7 +38,6 @@ The single-question form accepts one pair at a time. CSV paper audits run import
 Requires Python 3.9+; no third-party Python packages or build step.
 
 ```sh
-cd samemark
 python3 server.py
 ```
 
@@ -54,7 +54,7 @@ Browser (web/) → local Python HTTP server (server.py)
                          └── SQLite: local runs, reviews and hashed-text vector cache
 ```
 
-There is exactly one model integration in the product: an HTTPS `POST` to `https://api-3cf4b59f.bharatgen.com/v1/embeddings`, with model `param2-embedding`, bearer authorization and a list of input strings. Connecting first sends one fixed connection-check sentence. For a fresh normal comparison it sends eight answer-option strings and the two question stems (10 texts total); repeated texts may be served from the local cache. The benchmark sends the eight option strings per case. No key, answer key or reviewer decision is sent to the embedding API. Redirects are rejected so the bearer token cannot be forwarded to another host. TLS certificate checks stay enabled; when Python has no configured CA bundle, the adapter uses the available operating-system CA file. Response indices, vector dimensions, finite values and nonzero norms are checked before saving vectors.
+There is exactly one model integration in the product: an HTTPS `POST` to `https://api-3cf4b59f.bharatgen.com/v1/embeddings`, with model `param2-embedding`, bearer authorization and a list of input strings. Connecting first sends one fixed connection-check sentence. For a fresh normal comparison it sends eight answer-option strings and the two question stems (10 texts total); repeated texts may be served from the local cache. A Version Mesh run sends four options plus one stem for each supplied version (5 × number of versions), embedding each distinct text once before deterministic pairwise matching. The benchmark sends the eight option strings per case. No answer-key position or reviewer decision is sent to the embedding API. Redirects are rejected so the bearer token cannot be forwarded to another host. TLS certificate checks stay enabled; when Python has no configured CA bundle, the adapter uses the available operating-system CA file. Response indices, vector dimensions, finite values and nonzero norms are checked before saving vectors. Call metadata separates newly embedded, previously cached, and duplicate-in-request text counts.
 
 The engine is deterministic Python: it normalizes vectors, calculates cosine similarity, scores all 24 one-to-one mappings, applies simple text/number checks and replays the answer keys. It does not call another AI model, translator, reranker or generative API. Param 2 is used for the core cross-language choice-alignment proposal. Similarity is not a probability or proof of equivalence. Current `.55` minimum and `.03` alternative margin are not calibrated.
 
@@ -63,17 +63,18 @@ The engine is deterministic Python: it normalizes vectors, calculates cosine sim
 See [SameMarkBench status and data acquisition plan](evaluation/SAMEMARKBENCH_PLAN.md). **The requested 300 independently validated multilingual base items are not currently available.** A 20-item English–Hindi candidate review batch was prepared from CC BY BharatGen BhashaBench-Multi. Its card documents upstream automated translation and model-based quality evaluation, so it is disclosed as a secondary review pilot, not independent primary ground truth. No Param 2 evaluation has been run on this batch and no language-wise accuracy results are claimed.
 
 
-The repository has **28 offline automated tests** for deterministic scoring, ambiguity, malformed vectors, simple review indicators, benchmark bookkeeping, remedy arithmetic, saved-run revision comparison and two-reviewer label merging. They use synthetic vectors and do **not** measure Param 2 accuracy.
+The repository has **35 offline automated tests** for deterministic scoring, ambiguity, malformed vectors, review indicators, benchmark bookkeeping, remedy arithmetic, saved-run revision comparison, two-reviewer label merging, and multilingual mesh/cycle behavior. Mesh tests use synthetic vectors and do **not** measure Param 2 accuracy. One live synthetic English/Hindi/Bengali Version Mesh API smoke check produced three pairwise mappings and flagged one ambiguous edge; it is not an accuracy result. See [`SAMEMARK_EVALUATION_REPORT.md`](SAMEMARK_EVALUATION_REPORT.md) and [`evaluation/live-results/2026-12-17/version-mesh-live.json`](evaluation/live-results/2026-12-17/version-mesh-live.json).
 
-See [`docs/demo-script.md`](docs/demo-script.md) for a timed judge walkthrough and [`evaluation/annotation/`](evaluation/annotation/) for the independent annotation protocol, source register and [20-case blind English–Hindi review preview](evaluation/annotation/REVIEW_PREVIEW.md). The preview uses CC BY BharatGen BhashaBench-Multi text, whose card discloses upstream automated translations; keys and upstream AI quality scores are withheld. It is a candidate secondary pilot, not independent gold ground truth. No Param 2 run or accuracy score exists for it until human labels are independently reviewed and frozen. The interactive reviewer is available at `http://127.0.0.1:8775/review-preview`; it saves drafts locally and exports reviewer JSON. Each reviewer must work independently and export separately. The review template, [merge procedure](evaluation/annotation/README.md), and evidence-rich CSV export (similarity matrix, alternatives, flags, parity evidence, and reviewer decision) are ready. After two blind reviews and adjudication, run `python3 evaluation/run_human_pilot.py` with the connected local Param 2 app. Runs checkpoint completed cases and stay git-ignored.
+See [`docs/demo-script.md`](docs/demo-script.md) for a timed judge walkthrough and [`evaluation/annotation/`](evaluation/annotation/) for the independent annotation protocol, source register and [20-case blind English–Hindi review preview](evaluation/annotation/REVIEW_PREVIEW.md). The preview uses CC BY BharatGen BhashaBench-Multi text, whose card discloses upstream automated translations; keys and upstream AI quality scores are withheld. It is a candidate secondary pilot, not independent gold ground truth. No Param 2 run or accuracy score exists for it until human labels are independently reviewed and frozen. The interactive reviewer is available at `http://127.0.0.1:8775/review-preview`; it saves drafts locally and exports reviewer JSON. Each reviewer must work independently and export separately. The review template, [merge procedure](evaluation/annotation/README.md), and evidence-rich CSV export are ready. Version Mesh returns a downloadable JSON audit with pairwise score matrices, option mappings, alternatives, cycle witnesses, key-lineage assumptions, and model-call counts. After two blind reviews and adjudication, run `python3 evaluation/run_human_pilot.py` with the connected local Param 2 app. Runs checkpoint completed cases and stay git-ignored.
 
 The live smoke benchmark contains 16 controlled variants from four developer-authored English/Hindi option sets (original order, stale-key shuffle, rekeyed shuffle and distractor shuffle). The cases are related variants, not 16 independent examination items. The expected mapping/conflict labels are constructed from the fixture. It is a pipeline smoke test, not an independently labeled benchmark or evidence of multilingual superiority.
 
-**Latest live API smoke run: 16/16 exact mappings; 4/4 controlled stale-key conflicts flagged; 0 false positives across 12 constructed controls.** This is one run on four developer-authored English/Hindi base items repeated across four layouts; labels are constructed, cases are correlated, and the set is not independently reviewed. Eleven of 16 cases still received a human-review or unresolved-wording status. It is pipeline evidence, not validated accuracy or a generalization claim. See [raw outputs and limitations](evaluation/live-results/2026-12-17/README.md). After entering the API key in the local app, reproduce it with:
+**Latest live API smoke run: 16/16 exact mappings; 4/4 controlled stale-key conflicts flagged; 0 false positives across 12 constructed controls.** The fresh 17 December run is recorded in [`evaluation/live-results/2026-12-17-connected-rerun/`](evaluation/live-results/2026-12-17-connected-rerun/). It uses four developer-authored English/Hindi base items repeated across four layouts; labels are constructed, cases are correlated, and the set is not independently reviewed. Eleven of 16 cases still received a human-review or unresolved-wording status, in addition to other review flags. This is pipeline evidence, not validated accuracy or a generalization claim. See [prior raw outputs and limitations](evaluation/live-results/2026-12-17/README.md). After entering the API key in the local app, reproduce it with:
 
 ```sh
-cd samemark
 python3 evaluation/live.py
+# If the connected local app uses another port:
+SAMEMARK_BASE_URL=http://127.0.0.1:8776 python3 evaluation/live.py
 ```
 
 The runner waits for the local app to report a configured key, records each result under a timestamped `evaluation/run-*` directory and prints exact mapping failures. It stops on API error and records an error file; treat an incomplete run as incomplete, not as a score. Report metrics can be regenerated with:
@@ -95,7 +96,7 @@ node --check web/lab.js
 ## Repository structure
 
 - `server.py` — local HTTP routes, fixed Param 2 adapter and persistence.
-- `engine.py` — deterministic alignment, validation, flags and credit replay.
+- `engine.py` — deterministic pairwise assignment, mesh-cycle checks, validation, flags and credit replay.
 - `lab.py` — explicit-approval deterministic remedy scenarios.
 - `web/` — existing product interface, replay and client code.
 - `evaluation/` — fixtures, live runner, metrics and evidence report.

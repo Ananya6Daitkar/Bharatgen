@@ -1,7 +1,7 @@
 import csv, io, json, os, sqlite3, hashlib, time, uuid, ssl, urllib.request, urllib.error
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from engine import validate, analyse, replay, regression
+from engine import validate, analyse, analyse_mesh, validate_mesh, replay, regression
 ROOT=Path(__file__).resolve().parent
 os.environ.setdefault('PARAM2_ENDPOINT','https://api-3cf4b59f.bharatgen.com/v1/embeddings')
 os.environ.setdefault('PARAM2_MODEL','param2-embedding')
@@ -44,14 +44,14 @@ def embeddings(texts, bypass_cache=False):
     if os.getenv('PARAM2_FORMAT_CONFIRMED')!='openai':raise ValueError('Confirm the event request format before enabling this adapter.')
     if endpoint!=ALLOWED_ENDPOINT or model!='param2-embedding':raise ValueError('Unapproved model endpoint or model')
     hashes=[hashlib.sha256(json.dumps([endpoint,model,t],ensure_ascii=False).encode()).hexdigest() for t in texts]
-    known={};missing={}
+    known={};missing={};initially_cached=set()
     if bypass_cache:
         missing=dict(zip(hashes,texts))
     else:
         with db() as c:
             for h,t in zip(hashes,texts):
                 row=c.execute('SELECT vector FROM vectors WHERE hash=?',(h,)).fetchone()
-                if row:known[h]=json.loads(row['vector'])
+                if row:known[h]=json.loads(row['vector']);initially_cached.add(h)
                 else:missing[h]=t
     if missing:
         req=urllib.request.Request(endpoint,data=json.dumps({'model':model,'input':list(missing.values())}).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+key,'User-Agent':'SameMark/1.0'},method='POST')
@@ -69,7 +69,19 @@ def embeddings(texts, bypass_cache=False):
             for h,v in zip(missing,vv):
                 known[h]=v
                 if not bypass_cache:c.execute('INSERT OR REPLACE INTO vectors VALUES (?,?)',(h,json.dumps(v)))
-    return [known[h] for h in hashes],{'new_texts':len(missing),'cached_texts':len(texts)-len(missing),'model':model,'total_texts':len(texts),'input_scope':'options and stems'}
+    return [known[h] for h in hashes],{'new_texts':len(missing),'cached_texts':sum(h in initially_cached for h in hashes),'deduplicated_texts':len(texts)-len(set(hashes)),'model':model,'total_texts':len(texts),'input_scope':'options and stems'}
+
+def run_mesh(item_id, versions):
+    if not isinstance(item_id,str) or not item_id.strip() or len(item_id)>160:
+        raise ValueError('Enter a shared exam item ID (160 characters maximum)')
+    versions=validate_mesh(versions)
+    texts=[]
+    for version in versions:
+        texts.extend(version['choices']);texts.append(version['stem'])
+    vectors,meta=embeddings(texts)
+    result=analyse_mesh(versions,vectors)
+    result['item_id']=item_id.strip();result['model_call']=meta
+    return result
 
 sample={'id':'wind-01','lang_a':'English','lang_b':'Hindi','stem_a':'Which source generates electricity from moving air?','stem_b':'चलती हवा से कौन सा स्रोत बिजली पैदा करता है?','a':['Solar energy','Wind energy','Hydropower','Geothermal energy'],'b':['पवन ऊर्जा','सौर ऊर्जा','जलविद्युत','भू-तापीय ऊर्जा'],'mode':'shared','key_a':1,'key_b':1,'source':'SameMark illustrative practice question','stems_confirmed':False}
 class Handler(BaseHTTPRequestHandler):
@@ -85,9 +97,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/api/audit':
             with db() as c:r=[dict(x) for x in c.execute('SELECT * FROM runs ORDER BY created')];reviews=[dict(x) for x in c.execute('SELECT * FROM reviews ORDER BY created')]
             return self.send({'runs':r,'reviews':reviews,'scope':'Draft review evidence, not certification'})
-        name={'/replay':'replay.html','/':'index.html','/lab.js':'lab.js','/app.js':'app.js','/style.css':'style.css','/review-preview':'review-preview.html','/review-preview.js':'review-preview.js','/review-data.json':'review-data.json'}.get(self.path)
+        name={'/replay':'replay.html','/':'index.html','/lab.js':'lab.js','/app.js':'app.js','/mesh.js':'mesh.js','/style.css':'style.css','/review-preview':'review-preview.html','/review-preview.js':'review-preview.js','/review-data.json':'review-data.json'}.get(self.path)
         if not name:return self.send({'error':'Not found'},404)
-        types={'replay.html':'text/html','index.html':'text/html','lab.js':'application/javascript','app.js':'application/javascript','style.css':'text/css','review-preview.html':'text/html','review-preview.js':'application/javascript','review-data.json':'application/json'}
+        types={'replay.html':'text/html','index.html':'text/html','lab.js':'application/javascript','app.js':'application/javascript','mesh.js':'application/javascript','style.css':'text/css','review-preview.html':'text/html','review-preview.js':'application/javascript','review-data.json':'application/json'}
         self.send((ROOT/'web'/name).read_bytes(),ctype=types[name])
     def do_POST(self):
         if self.headers.get('Origin') and self.headers['Origin'] not in (f'http://127.0.0.1:{PORT}',f'http://localhost:{PORT}'):return self.send({'error':'Origin rejected'},403)
@@ -138,6 +150,8 @@ class Handler(BaseHTTPRequestHandler):
                 q=data['question'];validate(q);vectors,meta=embeddings(q['a']+q['b']+[q['stem_a'],q['stem_b']]);result=analyse(q,vectors);result['model_call']=meta
                 with db() as c:c.execute('INSERT INTO runs VALUES (?,?,?,?,?)',(rid,data.get('parent'),time.time(),json.dumps(q,ensure_ascii=False),json.dumps(result,ensure_ascii=False)))
                 return self.send({'id':rid,'result':result})
+            if self.path=='/api/mesh':
+                return self.send(run_mesh(data.get('item_id'),data.get('versions')))
             if self.path=='/api/review':
                 with db() as c:
                     row=c.execute('SELECT question FROM runs WHERE id=?',(data['run'],)).fetchone()
