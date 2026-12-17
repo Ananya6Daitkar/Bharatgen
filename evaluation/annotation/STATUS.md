@@ -22,3 +22,9 @@ The search screened the following candidates against SameMark's actual task: pai
 - Public parallel corpora such as IIT Bombay English-Hindi and Anuvaad are sentence/document translation resources, not exam MCQs with four aligned choices and do not supply SameMark gold labels.
 
 **Search outcome:** no dataset was found that simultaneously meets all requirements for a primary independent SameMark benchmark. Do not relabel the existing 16 smoke variants or use Param 2 predictions as ground truth. The next action still needs a rights-cleared item source and two independent bilingual reviewers; the annotation template and source register are ready.
+
+## Additional cross-check
+
+The live Hugging Face cards were inspected on 17 Dec 2026. INCLUDE exposes language-specific MCQs and answer keys, not paired translations. BhashaBench-Multi exposes original and translated question/option columns and a CC BY 4.0 license, but its card exposes `llm_judge_scores`, back-translations and automatic translation metrics; that lineage makes it unsuitable for the requested primary evaluation. MedMCQA-Indic states its translations were generated using Claude Opus 5.5. These are useful research candidates only if the organizer explicitly accepts inherited AI-assisted data; they do not satisfy the strict independent set requested here.
+
+The official MHT-CET 2024 student question-paper/key page was located, but it was not accessible through the research browser and its publication page does not establish an open redistribution license. Do not scrape or publish its question text on this basis alone. See the linked source register for its official brochure and the language policy.
