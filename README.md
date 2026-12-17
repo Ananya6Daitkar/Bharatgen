@@ -1,0 +1,94 @@
+# SameMark
+
+**Same meaning. Same mark?** SameMark is a local-first bilingual examination review tool for comparing answer choices across two language versions, checking how a reviewer-approved mapping interacts with answer keys, and recording a traceable human decision.
+
+It is built for examination authorities, assessment teams, bilingual subject-matter reviewers and translators. A Param 2 embedding proposes choice alignments; it does not certify translation quality, solve questions or decide whether a scoring remedy is legally correct.
+
+## What works today
+
+- Compare four answer choices in two language versions using BharatGen Param 2 Embedding.
+- Inspect all 16 cross-language cosine scores and the 24 possible one-to-one mappings.
+- Replay the configured answer keys against the proposed mapping and highlight pairs with different credit.
+- Flag duplicate choices, selected negation/qualifier terms, differing stem numbers, option-to-stem literal overlap and low/ambiguous similarity for human review.
+- Keep run history and reviewer decisions locally; export JSON/CSV audit records.
+- Import up to 200 paired questions from CSV and download a template.
+- Try a deterministic scoring replay and a reviewer-approved remedy counterfactual without an API call.
+
+### Deliberate limits
+
+The current form accepts one pair of four-option questions at a time. CSV can hold a batch, but analyses are run one question at a time. It does not ingest PDFs/images, perform OCR, translate, solve questions, estimate candidate rank impact, collect student objections, maintain a verified incident database, or run an automatic publication gate. Negation/number/unit/literal checks have limited language coverage. The similarity thresholds are provisional and uncalibrated. Every proposed match and remedy requires human review.
+
+## Run locally
+
+Requires Python 3.9+; no third-party Python packages or build step.
+
+```sh
+cd samemark
+python3 server.py
+```
+
+Open [http://127.0.0.1:8775](http://127.0.0.1:8775), choose **Model connection**, and enter the event-issued API key. The key is held in the running server process memory and cleared when the process exits. Do not paste the key into a public issue, source file, screenshot or this chat. The app uses the fixed BharatGen Param 2 endpoint and model shown on the connection page. The interface labels the app as a local workspace; do not expose this development server to the public internet.
+
+Alternatively, copy `.env.example` to `.env`, set local values, and restart. `.env` and the SQLite database are git-ignored. Never commit them. If the endpoint/request contract supplied by the event changes, update the adapter only after checking the event documentation.
+
+## Architecture and model use
+
+```text
+Browser (web/) → local Python HTTP server (server.py)
+                         ├── BharatGen Param 2 Embedding HTTPS API
+                         ├── engine.py: cosine scores, 24-permutation search, flags, key replay
+                         └── SQLite: local runs, reviews and hashed-text vector cache
+```
+
+There is exactly one model integration in the product: an HTTPS `POST` to `https://api-3cf4b59f.bharatgen.com/v1/embeddings`, with model `param2-embedding`, bearer authorization and a list of input strings. For a fresh normal comparison it sends eight answer-option strings and the two question stems (10 texts total); repeated texts may be served from the local cache. The benchmark sends the eight option strings per case. No key, answer key or reviewer decision is sent to the embedding API. Redirects are rejected so the bearer token cannot be forwarded to another host. Response indices, vector dimensions, finite values and nonzero norms are checked before saving vectors.
+
+The engine is deterministic Python: it normalizes vectors, calculates cosine similarity, scores all 24 one-to-one mappings, applies simple text/number checks and replays the answer keys. It does not call another AI model, translator, reranker or generative API. Param 2 is used for the core cross-language choice-alignment proposal. Similarity is not a probability or proof of equivalence. Current `.55` minimum and `.03` alternative margin are not calibrated.
+
+## Evaluation
+
+The repository includes 18 automated tests for deterministic scoring, ambiguity, malformed vectors, simple review indicators, benchmark bookkeeping and remedy arithmetic. They use synthetic vectors and do **not** measure Param 2 accuracy.
+
+The live smoke benchmark contains 16 controlled variants from four developer-authored English/Hindi option sets (original order, stale-key shuffle, rekeyed shuffle and distractor shuffle). The cases are related variants, not 16 independent examination items. The expected mapping/conflict labels are constructed from the fixture. It is a pipeline smoke test, not an independently labeled benchmark or evidence of multilingual superiority.
+
+**Live API evidence: PENDING.** No live Param 2 output or accuracy score is included in this repository. After entering the API key in the local app, run in a second terminal:
+
+```sh
+cd samemark
+python3 evaluation/live.py
+```
+
+The runner waits for the local app to report a configured key, records each result under a timestamped `evaluation/run-*` directory and prints exact mapping failures. It stops on API error and records an error file; treat an incomplete run as incomplete, not as a score. Report metrics can be regenerated with:
+
+```sh
+python3 evaluation/metrics.py evaluation/run-*/cases.jsonl
+```
+
+The scripts do not fabricate success on errors. Review [evaluation/REPORT.md](evaluation/REPORT.md) for the current evidence status and interpretation limits.
+
+## Checks
+
+```sh
+python3 -m unittest discover -s tests -v
+node --check web/app.js
+node --check web/lab.js
+```
+
+## Repository structure
+
+- `server.py` — local HTTP routes, fixed Param 2 adapter and persistence.
+- `engine.py` — deterministic alignment, validation, flags and credit replay.
+- `lab.py` — explicit-approval deterministic remedy scenarios.
+- `web/` — existing product interface, replay and client code.
+- `evaluation/` — fixtures, live runner, metrics and evidence report.
+- `tests/` — offline deterministic tests.
+- `docs/lab.md` — remedy simulator assumptions.
+
+## Inspiration and provenance
+
+The product is motivated by the public record of multilingual examination disputes, including the NEET-UG 2018 Tamil translation case. The Supreme Court set aside the Madras High Court's across-the-board 196-mark remedy; SameMark therefore presents remedy arithmetic as conditional scenarios and never labels one outcome legally correct. See the [Supreme Court judgment](https://api.sci.gov.in/supremecourt/2018/25770/25770_2018_Judgement_22-Nov-2018.pdf).
+
+For hackathon storytelling, the team also reviewed [Transcribify on Devpost](https://devpost.com/software/transcribify-xli0no), a ConHacks 2023 third-prize education/language-access project. It is cited as inspiration for grounding an education tool in a lived language barrier; SameMark's examination-marking workflow, implementation and constrained Param 2-only stack are its own. This is not an endorsement or evidence of SameMark's performance.
+
+## Submission
+
+See [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md) and [SUBMISSION_FORM_ANSWERS.md](SUBMISSION_FORM_ANSWERS.md). They distinguish verified items from details the team still needs to provide. The project is a prototype; no first-prize or deployment claim is made.

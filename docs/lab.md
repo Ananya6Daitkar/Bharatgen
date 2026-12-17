@@ -1,0 +1,4 @@
+# Remedy simulation
+POST `/api/lab/simulate` accepts a reviewer approval boolean, a zero-based A-to-B permutation and zero-based keys. It computes all four equivalent response pairs, then compares current keys, B re-keying assuming A is correct, item exclusion and universal credit. This is a deterministic exhaustive counterfactual, not a population estimate or an autonomous recommendation. Re-keying assumes separately keyed versions; exclusion changes the denominator. No response data is stored. The UI requires a fresh explicit approval and labels its default values as a review input, not measured model output.
+
+Historical error memory and automated objections are deferred: public incidents do not provide a validated classifier or authority to generate claims. Existing evidence export remains the appropriate objection-review artifact. Tests verify swapped/consistent mappings, remedy arithmetic and approval rejection.
