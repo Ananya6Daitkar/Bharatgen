@@ -57,6 +57,9 @@ The engine is deterministic Python: it normalizes vectors, calculates cosine sim
 
 ## Evaluation
 
+See [SameMarkBench status and data acquisition plan](evaluation/SAMEMARKBENCH_PLAN.md). **The requested 300 independently validated multilingual base items are not currently available.** The current environment could not fetch public files or datasets; BhashaBench-Multi is licensed but its card documents machine translation and upstream Param-2-17B/GPT-OSS-120B evaluation, so it is not treated as independent human ground truth. No model-comparison or language-wise accuracy results are claimed for the proposed benchmark.
+
+
 The repository includes 19 automated tests for deterministic scoring, ambiguity, malformed vectors, simple review indicators, benchmark bookkeeping and remedy arithmetic. They use synthetic vectors and do **not** measure Param 2 accuracy.
 
 The live smoke benchmark contains 16 controlled variants from four developer-authored English/Hindi option sets (original order, stale-key shuffle, rekeyed shuffle and distractor shuffle). The cases are related variants, not 16 independent examination items. The expected mapping/conflict labels are constructed from the fixture. It is a pipeline smoke test, not an independently labeled benchmark or evidence of multilingual superiority.

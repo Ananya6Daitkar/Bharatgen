@@ -1,5 +1,9 @@
 # SameMark evaluation status
 
+## SameMarkBench status
+
+The requested 300 validated multilingual **base** items have not been assembled. No new test labels or language-wise benchmark scores are claimed. The available event key/run is not sufficient to create independent gold labels, and this environment could not download source datasets or official question-paper files. See [SameMarkBench plan](SAMEMARKBENCH_PLAN.md) for provenance, labels, split and metric requirements. Existing 16-case live smoke data remains separate and unchanged.
+
 **Live API smoke run completed 17 December 2026.** The verified event API returned embeddings for all 16 controlled variants using `param2-embedding`. Raw case outcomes and derived metrics are in [live-results/2026-12-17](live-results/2026-12-17/README.md).
 
 ## Measured live results
