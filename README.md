@@ -27,7 +27,7 @@ It is built for examination authorities, assessment teams, bilingual subject-mat
 
 ### Deliberate limits
 
-The single-question form accepts one pair at a time. CSV paper audits run imported pairs sequentially (up to 200) and preserve each result in history; there is no PDF/image ingestion or OCR. It does not ingest PDFs/images, perform OCR, translate, solve questions, estimate candidate rank impact, collect student objections, maintain a verified incident database, or run an automatic publication gate. Negation/number/unit/literal checks have limited language coverage. The similarity thresholds are provisional and uncalibrated. Every proposed match and remedy requires human review.
+The single-question form accepts one pair at a time. CSV paper audits run imported pairs sequentially (up to 200) and preserve each result in history. The tool does not support PDF/image ingestion or OCR, translation, question solving, candidate-rank impact estimates, student objection collection, a verified incident database or an automatic publication decision. Negation/number/unit/literal checks have limited language coverage. The similarity thresholds are provisional and uncalibrated. Every proposed match and remedy requires human review.
 
 ## Run locally
 

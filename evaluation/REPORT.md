@@ -22,6 +22,10 @@ python3 evaluation/metrics.py evaluation/run-*/cases.jsonl
 
 The committed `live-results/2026-12-17/` files are the actual run outputs, not generated test fixtures. Failed/incomplete runs should remain clearly labeled and must not be used as complete accuracy scores.
 
+## Paper-level review workflow
+
+Imported CSV questions can now be run sequentially through the same Param 2 analysis route. The app summarizes review states and credit changes, links to each item, exports a scoped JSON audit, and reports whether every question has a resolved reviewer decision and confirmed stems. This is a review-completeness signal only; it does not certify fairness or authorize publication. The 16-case results above predate this UI workflow and are unchanged.
+
 ## Benchmark design limits
 
 `benchmark.py` builds 16 variants from four developer-authored English/Hindi option sets. Each base item appears in four layouts: original, stale-key shuffle, correctly rekeyed shuffle and distractor-only shuffle. The labels include four scoring-conflict cases and twelve no-conflict controls. This is not a representative examination sample. It does not test translation correctness, answer leakage detection accuracy or other languages. The position-only baseline is derived from the fixture permutation and is not an independent system.
