@@ -6,6 +6,7 @@ ROOT=Path(__file__).resolve().parent
 os.environ.setdefault('PARAM2_ENDPOINT','https://api-3cf4b59f.bharatgen.com/v1/embeddings')
 os.environ.setdefault('PARAM2_MODEL','param2-embedding')
 os.environ.setdefault('PARAM2_FORMAT_CONFIRMED','openai')
+os.environ.setdefault('PARAM2_API_VERIFIED','false')
 # Minimal local environment reader. Never logs secrets.
 if (ROOT/'.env').exists():
     for line in (ROOT/'.env').read_text().splitlines():
@@ -50,7 +51,7 @@ def embeddings(texts):
             if row:known[h]=json.loads(row['vector'])
             else:missing[h]=t
     if missing:
-        req=urllib.request.Request(endpoint,data=json.dumps({'model':model,'input':list(missing.values())}).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+key},method='POST')
+        req=urllib.request.Request(endpoint,data=json.dumps({'model':model,'input':list(missing.values())}).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+key,'User-Agent':'SameMark/1.0'},method='POST')
         try:
             with urllib.request.build_opener(NoRedirect,urllib.request.HTTPSHandler(context=api_tls_context())).open(req,timeout=50) as response:data=json.load(response)
         except urllib.error.HTTPError as e:raise ValueError(f'Param 2 returned HTTP {e.code}. Check access and quota.') from None
@@ -72,7 +73,7 @@ class Handler(BaseHTTPRequestHandler):
         body=json.dumps(data,ensure_ascii=False).encode() if ctype=='application/json' else data
         self.send_response(status);self.send_header('Content-Type',ctype+'; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(body)
     def do_GET(self):
-        if self.path=='/api/status':return self.send({'configured':all(os.getenv(k) for k in ['PARAM2_ENDPOINT','PARAM2_MODEL','PARAM2_API_KEY']) and os.getenv('PARAM2_FORMAT_CONFIRMED')=='openai','model':os.getenv('PARAM2_MODEL','Not configured'),'sample':sample})
+        if self.path=='/api/status':return self.send({'configured':all(os.getenv(k) for k in ['PARAM2_ENDPOINT','PARAM2_MODEL','PARAM2_API_KEY']) and os.getenv('PARAM2_FORMAT_CONFIRMED')=='openai' and os.getenv('PARAM2_API_VERIFIED')=='true','model':os.getenv('PARAM2_MODEL','Not configured'),'sample':sample})
         if self.path=='/api/history':
             with db() as c:r=[dict(x) for x in c.execute('SELECT * FROM runs ORDER BY created DESC')]
             return self.send(r)
@@ -92,6 +93,9 @@ class Handler(BaseHTTPRequestHandler):
                 key=data.get('key','').strip()
                 if not key or len(key)>4096:raise ValueError('Enter a valid API key')
                 os.environ['PARAM2_API_KEY']=key
+                os.environ['PARAM2_API_VERIFIED']='false'
+                embeddings(['SameMark Param 2 connection verification'])
+                os.environ['PARAM2_API_VERIFIED']='true'
                 return self.send({'configured':True})
             if self.path=='/api/import':
                 rows=list(csv.DictReader(io.StringIO(data['csv'].lstrip('\ufeff'))))

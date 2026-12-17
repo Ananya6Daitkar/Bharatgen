@@ -14,6 +14,17 @@ It is built for examination authorities, assessment teams, bilingual subject-mat
 - Import up to 200 paired questions from CSV and download a template.
 - Try a deterministic scoring replay and a reviewer-approved remedy counterfactual without an API call.
 
+### USP implementation status
+
+| Proposed USP | Current implementation | Status |
+|---|---|---|
+| Examination crash testing | One paired question at a time; duplicate, selected negation/qualifier, numeric-stem and literal-overlap review flags. No full multi-paper publication gate. | Partial |
+| Answer leakage review | Literal option/stem overlap and uncalibrated stem/option cosine evidence; indicators require human review and do not establish leakage. | Partial |
+| Digital examination twin | No candidate-level or population score/rank simulation. | Not implemented |
+| Fairness remedy simulator | Four-choice, one-question counterfactuals for current keys, re-key, exclusion and universal credit; requires an approved mapping. No candidate-level outcomes or negative-marking scheme. | Partial |
+| Collective objection intelligence | No complaint intake, cross-language clustering or objection drafting. | Not implemented |
+| Examination error memory | No historical issue database or retrieval. | Not implemented |
+
 ### Deliberate limits
 
 The current form accepts one pair of four-option questions at a time. CSV can hold a batch, but analyses are run one question at a time. It does not ingest PDFs/images, perform OCR, translate, solve questions, estimate candidate rank impact, collect student objections, maintain a verified incident database, or run an automatic publication gate. Negation/number/unit/literal checks have limited language coverage. The similarity thresholds are provisional and uncalibrated. Every proposed match and remedy requires human review.
@@ -27,7 +38,7 @@ cd samemark
 python3 server.py
 ```
 
-Open [http://127.0.0.1:8775](http://127.0.0.1:8775), choose **Model connection**, and enter the event-issued API key. The key is held in the running server process memory and cleared when the process exits. Do not paste the key into a public issue, source file, screenshot or this chat. The app uses the fixed BharatGen Param 2 endpoint and model shown on the connection page. The interface labels the app as a local workspace; do not expose this development server to the public internet.
+Open [http://127.0.0.1:8775](http://127.0.0.1:8775), choose **Model connection**, and enter the event-issued API key. The key is held in the running server process memory and cleared when the process exits. Connecting performs one real embedding request with a fixed connection-check sentence; the UI reports connected only after that request succeeds. Do not paste the key into a public issue, source file, screenshot or this chat. The app uses the fixed BharatGen Param 2 endpoint and model shown on the connection page. The interface labels the app as a local workspace; do not expose this development server to the public internet.
 
 Alternatively, copy `.env.example` to `.env`, set local values, and restart. `.env` and the SQLite database are git-ignored. Never commit them. If the endpoint/request contract supplied by the event changes, update the adapter only after checking the event documentation.
 
@@ -40,13 +51,13 @@ Browser (web/) → local Python HTTP server (server.py)
                          └── SQLite: local runs, reviews and hashed-text vector cache
 ```
 
-There is exactly one model integration in the product: an HTTPS `POST` to `https://api-3cf4b59f.bharatgen.com/v1/embeddings`, with model `param2-embedding`, bearer authorization and a list of input strings. For a fresh normal comparison it sends eight answer-option strings and the two question stems (10 texts total); repeated texts may be served from the local cache. The benchmark sends the eight option strings per case. No key, answer key or reviewer decision is sent to the embedding API. Redirects are rejected so the bearer token cannot be forwarded to another host. TLS certificate checks stay enabled; when Python has no configured CA bundle, the adapter uses the available operating-system CA file. Response indices, vector dimensions, finite values and nonzero norms are checked before saving vectors.
+There is exactly one model integration in the product: an HTTPS `POST` to `https://api-3cf4b59f.bharatgen.com/v1/embeddings`, with model `param2-embedding`, bearer authorization and a list of input strings. Connecting first sends one fixed connection-check sentence. For a fresh normal comparison it sends eight answer-option strings and the two question stems (10 texts total); repeated texts may be served from the local cache. The benchmark sends the eight option strings per case. No key, answer key or reviewer decision is sent to the embedding API. Redirects are rejected so the bearer token cannot be forwarded to another host. TLS certificate checks stay enabled; when Python has no configured CA bundle, the adapter uses the available operating-system CA file. Response indices, vector dimensions, finite values and nonzero norms are checked before saving vectors.
 
 The engine is deterministic Python: it normalizes vectors, calculates cosine similarity, scores all 24 one-to-one mappings, applies simple text/number checks and replays the answer keys. It does not call another AI model, translator, reranker or generative API. Param 2 is used for the core cross-language choice-alignment proposal. Similarity is not a probability or proof of equivalence. Current `.55` minimum and `.03` alternative margin are not calibrated.
 
 ## Evaluation
 
-The repository includes 18 automated tests for deterministic scoring, ambiguity, malformed vectors, simple review indicators, benchmark bookkeeping and remedy arithmetic. They use synthetic vectors and do **not** measure Param 2 accuracy.
+The repository includes 19 automated tests for deterministic scoring, ambiguity, malformed vectors, simple review indicators, benchmark bookkeeping and remedy arithmetic. They use synthetic vectors and do **not** measure Param 2 accuracy.
 
 The live smoke benchmark contains 16 controlled variants from four developer-authored English/Hindi option sets (original order, stale-key shuffle, rekeyed shuffle and distractor shuffle). The cases are related variants, not 16 independent examination items. The expected mapping/conflict labels are constructed from the fixture. It is a pipeline smoke test, not an independently labeled benchmark or evidence of multilingual superiority.
 

@@ -1,10 +1,10 @@
 # SameMark evaluation status
 
-**Status: PENDING live API run.** No Param 2 outputs, measured accuracy or product-user results are currently included. The local app reports `configured: false` at the time of this report, so there are no 16 live outcomes to report.
+**Status: PENDING live API run.** No Param 2 outputs, measured accuracy or product-user results are currently included. A live request was attempted and returned HTTP 403 before any case completed. Diagnosis found Cloudflare returns error 1010 to Python’s default user-agent; an unauthenticated method probe with `SameMark/1.0` reached the endpoint. Updated code applies that app user-agent, verifies the credential on connection, and keeps TLS verification enabled. Restart and re-entry are needed before rerunning; no case result is claimed.
 
 ## Offline checks
 
-`python3 -m unittest discover -s tests -v` completed **18/18 passing** on 17 December 2026. These tests use synthetic vectors and deterministic fixtures. `node --check web/app.js` and `node --check web/lab.js` also pass. These are engineering checks, not model-accuracy results.
+`python3 -m unittest discover -s tests -v` completed **19/19 passing** on 17 December 2026. These tests use synthetic vectors and deterministic fixtures. `node --check web/app.js` and `node --check web/lab.js` also pass. These are engineering checks, not model-accuracy results.
 
 ## Live smoke benchmark design
 

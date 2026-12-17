@@ -32,7 +32,7 @@ English and Hindi appear in the authored smoke-test fixtures. The live Param 2 b
 
 **Evaluation results**
 
-Offline engineering suite: 18/18 tests passed using deterministic logic and synthetic vectors. Live Param 2 evaluation: pending; no accuracy or product-level model result is claimed. The included 16-case runner uses four related developer-authored English/Hindi base items and is a smoke test, not an independent accuracy benchmark.
+Offline engineering suite: 19/19 tests passed using deterministic logic and synthetic vectors. Live Param 2 evaluation: pending; no accuracy or product-level model result is claimed. The included 16-case runner uses four related developer-authored English/Hindi base items and is a smoke test, not an independent accuracy benchmark.
 
 **Public GitHub repository**
 

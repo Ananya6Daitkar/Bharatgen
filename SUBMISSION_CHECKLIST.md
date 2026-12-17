@@ -4,13 +4,14 @@ Status reflects the local project audit on 17 December 2026. **PASS** means veri
 
 | Requirement | Status | Evidence / action |
 |---|---|---|
-| Public GitHub repository | PASS | Pushed and verified public at `https://github.com/Ananya6Daitkar/Bharatgen` (branch `main`, commit `6fb0205`). |
-| Organized, functional source | PASS | Python standard-library server, browser client, evaluation scripts, docs and tests are packaged. 18/18 offline tests pass. |
+| Public GitHub repository | PASS | Pushed and verified public at `https://github.com/Ananya6Daitkar/Bharatgen` (branch `main`, latest commit verified after push). |
+| Organized, functional source | PASS | Python standard-library server, browser client, evaluation scripts, docs and tests are packaged. 19/19 offline tests pass. |
 | README overview and use case | PASS | README covers problem, users, setup, architecture, limitations and product flow. |
 | Every model call and sole-model compliance | PASS | Audited the app source: one fixed BharatGen Param 2 embeddings endpoint/model; no alternate AI provider or fallback. The code uses deterministic Python for scoring and checks. |
 | Secret handling | PASS | Key entered in local UI and held in process memory; `.env`, SQLite and Python caches are ignored. No key is committed. |
 | Evaluation queries and expected/product outputs | PASS | The 16-case controlled fixture and live runner are included. |
-| Actual Param 2 outputs / accuracy | PENDING | No live API run was possible during this audit because the local app was stopped and had no active connection. Enter the event key in the app, run `evaluation/live.py`, then report all 16 outcomes and metrics without excluding failures. |
+| Actual Param 2 outputs / accuracy | PENDING | A live call reached the configured host but returned HTTP 403; the route was blocked by Cloudflare because Python lacked an allowed user-agent. A SameMark user-agent passed a no-auth method probe; updated app code adds it and verifies the key with a real call. Enter the event key in the app, run `evaluation/live.py`, then report all 16 outcomes and metrics without excluding failures. |
+| USP scope | FAIL | Core bilingual review and one-question remedy simulation work; the digital twin, cohort scoring, collective objection intelligence and verified error memory are not implemented. Leakage/crash indicators are partial and uncalibrated. |
 | Independent evaluation dataset / languages | FAIL | Current live smoke fixture has four developer-authored English/Hindi base items; it is not independently labeled and does not establish accuracy. Add reviewed items and any claimed language coverage. |
 | Major local workflows | PASS | UI routes provide comparison, CSV import/template, history/export, connection screen, replay and remedy simulation. Backend automated checks pass. Live API workflow awaits key/run. |
 | Public live demo | PENDING | No production deployment was configured or verified. A local development server is not a public demo. Deploy only with server-side secrets and then verify workflows. |
