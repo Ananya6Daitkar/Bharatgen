@@ -1,6 +1,6 @@
 # SameMark evaluation status
 
-**Status: PENDING live API run.** No Param 2 outputs, measured accuracy or product-user results are currently included. The local app was not running or configured when this audit ran, so there are no 16 live outcomes to report.
+**Status: PENDING live API run.** No Param 2 outputs, measured accuracy or product-user results are currently included. The local app reports `configured: false` at the time of this report, so there are no 16 live outcomes to report.
 
 ## Offline checks
 

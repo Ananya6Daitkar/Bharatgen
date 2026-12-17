@@ -1,4 +1,4 @@
-import csv, io, json, os, sqlite3, hashlib, time, uuid, urllib.request, urllib.error
+import csv, io, json, os, sqlite3, hashlib, time, uuid, ssl, urllib.request, urllib.error
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from engine import validate, analyse, replay
@@ -26,6 +26,17 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise ValueError('Model redirects are prohibited')
 
+def api_tls_context():
+    # Some python.org macOS installs have an empty default OpenSSL CA path.
+    # Use the operating system CA bundle without disabling certificate checks.
+    defaults=ssl.get_default_verify_paths()
+    if defaults.cafile and Path(defaults.cafile).is_file():
+        return ssl.create_default_context()
+    for ca_file in ('/etc/ssl/cert.pem','/etc/ssl/certs/ca-certificates.crt'):
+        if Path(ca_file).is_file():
+            return ssl.create_default_context(cafile=ca_file)
+    return ssl.create_default_context()
+
 def embeddings(texts):
     endpoint=os.getenv('PARAM2_ENDPOINT','');model=os.getenv('PARAM2_MODEL','');key=os.getenv('PARAM2_API_KEY','')
     if not endpoint or not model or not key:raise ValueError('Param 2 access is not configured. Save the endpoint, model and key in the local .env file.')
@@ -41,7 +52,7 @@ def embeddings(texts):
     if missing:
         req=urllib.request.Request(endpoint,data=json.dumps({'model':model,'input':list(missing.values())}).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+key},method='POST')
         try:
-            with urllib.request.build_opener(NoRedirect).open(req,timeout=50) as response:data=json.load(response)
+            with urllib.request.build_opener(NoRedirect,urllib.request.HTTPSHandler(context=api_tls_context())).open(req,timeout=50) as response:data=json.load(response)
         except urllib.error.HTTPError as e:raise ValueError(f'Param 2 returned HTTP {e.code}. Check access and quota.') from None
         except Exception:raise ValueError('Param 2 request failed. Check the endpoint and network connection.') from None
         items=data.get('data',[])
