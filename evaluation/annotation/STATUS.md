@@ -1,0 +1,24 @@
+# Independent validation status
+
+**Status: NOT RUN — no independent bilingual labels are present.**
+
+A source register has been prepared from official material found during the follow-up. The State CET Cell's MHT-CET 2024 page is the most promising candidate pool because the official brochure documents English, Marathi and Urdu question-paper media, and the official site lists a question-paper/updated-key release. The source page does not itself establish that all paired papers are openly accessible or that question text can be redistributed; verify access and reuse rights before extracting or publishing any item. NTA notices and keys in the register provide context/reference only, not translation labels.
+
+No independent accuracy figure can be computed until both are available:
+
+1. Rights-cleared paired question text and provenance (or a private, access-controlled copy where redistribution is not allowed).
+2. Two qualified bilingual reviewers per claimed language pair who independently label option correspondence and stem equivalence without seeing Param 2 output or answer keys, followed by adjudication.
+
+Use `gold_labels_template.csv` and the protocol in `README.md`. The target remains 300 base items, but the first milestone should be a modest, rights-cleared pilot (for example 20 items in one language pair); do not claim it is validated until review is actually complete. Any API evaluation must then use the frozen human labels and report failures, abstentions, language-pair sample sizes, and confidence intervals. The existing 16 authored variants remain a separate pipeline smoke test.
+
+## Dataset search findings (17 Dec 2026)
+
+The search screened the following candidates against SameMark's actual task: paired bilingual stems/options with a usable gold mapping, rights/provenance, and no prohibited model-generated translation labels.
+
+- **INCLUDE** (Cohere Labs / EPFL; Apache-2.0 on the HF dataset card) is a strong multilingual *native-language exam QA* benchmark with English, Hindi and other languages, but it does not provide paired translations of the same four-option exam item. It can test single-language MCQ text handling; it cannot validate cross-language option correspondence. [Dataset](https://huggingface.co/datasets/CohereLabs/include-base-44), [paper](https://arxiv.org/abs/2411.19799).
+- **BhashaBench-Multi** has CC BY 4.0 according to BharatGen's catalog, but the dataset card describes machine-generated translations and upstream model-based judging. It is excluded from the primary independent-label set under the user's no external model/AI-label requirement. [BharatGen dataset catalog](https://bharatgen.com/datasets/), [dataset card](https://huggingface.co/datasets/bharatgenai/BhashaBench-Multi).
+- **MedMCQA-Indic** is Apache-2.0 but its own card says the parallel Indic versions were translated using Claude Opus 5.5. It is excluded from this project's compliant primary evaluation. [Dataset card](https://huggingface.co/datasets/ekacare/MedMCQA-Indic).
+- **INCLUDE**, **MHT-CET** and NTA sources can help identify native exam questions or official-language materials, but do not currently give this repository a rights-cleared, paired and independently human-adjudicated set ready for scoring. MHT-CET papers are exposed through an official student paper/key page; the public source found does not confirm redistribution rights or provide the pairs as a ready open dataset.
+- Public parallel corpora such as IIT Bombay English-Hindi and Anuvaad are sentence/document translation resources, not exam MCQs with four aligned choices and do not supply SameMark gold labels.
+
+**Search outcome:** no dataset was found that simultaneously meets all requirements for a primary independent SameMark benchmark. Do not relabel the existing 16 smoke variants or use Param 2 predictions as ground truth. The next action still needs a rights-cleared item source and two independent bilingual reviewers; the annotation template and source register are ready.

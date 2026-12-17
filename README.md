@@ -64,7 +64,7 @@ See [SameMarkBench status and data acquisition plan](evaluation/SAMEMARKBENCH_PL
 
 The repository has **21 offline automated tests** for deterministic scoring, ambiguity, malformed vectors, simple review indicators, benchmark bookkeeping, remedy arithmetic and saved-run revision comparison. They use synthetic vectors and do **not** measure Param 2 accuracy.
 
-See [`docs/demo-script.md`](docs/demo-script.md) for a timed judge walkthrough and [`evaluation/annotation/`](evaluation/annotation/) for the empty human-label template and independent annotation protocol. No labels have been invented or added.
+See [`docs/demo-script.md`](docs/demo-script.md) for a timed judge walkthrough and [`evaluation/annotation/`](evaluation/annotation/) for the empty human-label template, independent annotation protocol and official source register. Independent multilingual validation is **not run** until authorized paired items and bilingual adjudicators are available; no labels have been invented or added.
 
 The live smoke benchmark contains 16 controlled variants from four developer-authored English/Hindi option sets (original order, stale-key shuffle, rekeyed shuffle and distractor shuffle). The cases are related variants, not 16 independent examination items. The expected mapping/conflict labels are constructed from the fixture. It is a pipeline smoke test, not an independently labeled benchmark or evidence of multilingual superiority.
 
