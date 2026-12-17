@@ -1,0 +1,1 @@
+case_id,base_item_id,variant_id,origin,source_title,source_url,retrieved_at,license_or_use_basis,source_locator,source_sha256,language_a,language_b,stem_a,stem_b,choices_a_json,choices_b_json,gold_mapping_json,stem_equivalent,ambiguous,critical_change_tags_json,key_a,key_b,key_mode,injected_fault,label_origin,reviewer_pseudonym,review_count,adjudication_status,confidence,notes

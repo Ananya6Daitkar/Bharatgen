@@ -1,7 +1,7 @@
 import csv, io, json, os, sqlite3, hashlib, time, uuid, ssl, urllib.request, urllib.error
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from engine import validate, analyse, replay
+from engine import validate, analyse, replay, regression
 ROOT=Path(__file__).resolve().parent
 os.environ.setdefault('PARAM2_ENDPOINT','https://api-3cf4b59f.bharatgen.com/v1/embeddings')
 os.environ.setdefault('PARAM2_MODEL','param2-embedding')
@@ -123,6 +123,16 @@ class Handler(BaseHTTPRequestHandler):
             if self.path=='/api/lab/simulate':
                 from lab import simulate
                 return self.send(simulate(data))
+            if self.path=='/api/regression':
+                with db() as c:
+                    old=c.execute('SELECT question,result FROM runs WHERE id=?',(data.get('baseline'),)).fetchone()
+                    new=c.execute('SELECT question,result FROM runs WHERE id=?',(data.get('revision'),)).fetchone()
+                if not old or not new:raise ValueError('Choose two saved runs for regression review')
+                oq=json.loads(old['question']);nq=json.loads(new['question'])
+                if oq['id']!=nq['id']:raise ValueError('Both runs must use the same question ID')
+                result=regression(json.loads(old['result']),json.loads(new['result']))
+                result.update(question_id=oq['id'],baseline=data['baseline'],revision=data['revision'])
+                return self.send(result)
             if self.path=='/api/analyse':
                 q=data['question'];validate(q);vectors,meta=embeddings(q['a']+q['b']+[q['stem_a'],q['stem_b']]);result=analyse(q,vectors);result['model_call']=meta
                 with db() as c:c.execute('INSERT INTO runs VALUES (?,?,?,?,?)',(rid,data.get('parent'),time.time(),json.dumps(q,ensure_ascii=False),json.dumps(result,ensure_ascii=False)))

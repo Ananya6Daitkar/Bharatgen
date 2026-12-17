@@ -20,7 +20,7 @@ Examination authorities, assessment and quality-assurance teams, bilingual subje
 
 **What is novel about it?**
 
-The workflow connects cross-language option alignment to the concrete scoring consequence of an answer-key mapping, while keeping the key out of the model comparison and requiring human confirmation. The same interface exposes uncertainty and a reproducible scoring replay instead of presenting embedding similarity as proof.
+The workflow connects cross-language option alignment to the concrete scoring consequence of an answer-key mapping, while keeping the key out of the model comparison and requiring human confirmation. The same interface exposes uncertainty and a reproducible scoring replay instead of presenting embedding similarity as proof. Saved-run revision comparison also shows which recorded review flags and conditional credit differences resolved, persisted or appeared after a revision; it is a reviewer aid, not certification.
 
 **Future plans**
 
@@ -32,7 +32,7 @@ English and Hindi appear in the authored smoke-test fixtures. The live Param 2 b
 
 **Evaluation results**
 
-Offline engineering suite: 19/19 tests passed using deterministic logic and synthetic vectors. Live Param 2 smoke run: 16/16 exact option mappings; 4/4 constructed stale-key conflicts detected; 0 false positives across 12 constructed controls. This is one run on four developer-authored English/Hindi base items repeated in four layouts; labels are constructed, cases are correlated and not independently adjudicated. Eleven of 16 cases still received a human-review or unresolved-wording status. It is smoke evidence, not a validated accuracy claim. Raw outputs and metrics are in `evaluation/live-results/2026-12-17/`.
+Offline engineering suite: 21/21 tests passed using deterministic logic and synthetic vectors. Live Param 2 smoke run: 16/16 exact option mappings; 4/4 constructed stale-key conflicts detected; 0 false positives across 12 constructed controls. This is one run on four developer-authored English/Hindi base items repeated in four layouts; labels are constructed, cases are correlated and not independently adjudicated. Eleven of 16 cases still received a human-review or unresolved-wording status. It is smoke evidence, not a validated accuracy claim. Raw outputs and metrics are in `evaluation/live-results/2026-12-17/`.
 
 **Public GitHub repository**
 

@@ -34,6 +34,24 @@ def replay(mapping,ka,kb):
     if sorted(mapping)!=list(range(4)): raise ValueError('Confirm a one-to-one mapping of all four choices')
     return [{'a':i,'b':j,'credit_a':int(i==ka),'credit_b':int(j==kb),'different':(i==ka)!=(j==kb)} for i,j in enumerate(mapping)]
 
+def regression(previous, current):
+    """Compare deterministic review indicators across a declared revision pair.
+
+    This compares recorded evidence only; it does not establish that a paper is safe.
+    """
+    old=set(previous.get('flags',[])); new=set(current.get('flags',[]))
+    old_conflicts={(x['a'],x['b']) for x in previous.get('replay',[]) if x.get('different')}
+    new_conflicts={(x['a'],x['b']) for x in current.get('replay',[]) if x.get('different')}
+    return {
+      'resolved_flags':sorted(old-new),
+      'persistent_flags':sorted(old&new),
+      'new_flags':sorted(new-old),
+      'resolved_credit_differences':[{'a':a,'b':b} for a,b in sorted(old_conflicts-new_conflicts)],
+      'persistent_credit_differences':[{'a':a,'b':b} for a,b in sorted(old_conflicts&new_conflicts)],
+      'new_credit_differences':[{'a':a,'b':b} for a,b in sorted(new_conflicts-old_conflicts)],
+      'scope':'Recorded indicators and conditional key replay only; human bilingual review remains required.'
+    }
+
 def flags(q):
     f=[]
     for side in ('a','b'):

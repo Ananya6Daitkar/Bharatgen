@@ -12,6 +12,7 @@ It is built for examination authorities, assessment teams, bilingual subject-mat
 - Show a **Parity Evidence Card** with the best mapping, every near-best alternative, conditional credit differences, and the key-blind boundary. Competing mappings that disagree on credit are marked for priority review; similarity remains uncalibrated evidence, never a fairness verdict.
 - Flag duplicate choices, selected negation/qualifier terms, differing stem numbers, option-to-stem literal overlap and low/ambiguous similarity for human review.
 - Keep run history and reviewer decisions locally; export JSON/CSV audit records.
+- Compare two saved runs for the same question ID and inspect which review flags and conditional credit differences resolved, persisted or appeared. This regression check reuses stored results and requires reviewer interpretation; option-position comparisons assume the order is preserved.
 - Import up to 200 paired questions from CSV and run a sequential paper-level audit with an issue summary, per-item review links, completeness status and JSON export.
 - Try a deterministic scoring replay and a reviewer-approved remedy counterfactual without an API call.
 
@@ -61,7 +62,9 @@ The engine is deterministic Python: it normalizes vectors, calculates cosine sim
 See [SameMarkBench status and data acquisition plan](evaluation/SAMEMARKBENCH_PLAN.md). **The requested 300 independently validated multilingual base items are not currently available.** The current environment could not fetch public files or datasets; BhashaBench-Multi is licensed but its card documents machine translation and upstream Param-2-17B/GPT-OSS-120B evaluation, so it is not treated as independent human ground truth. No model-comparison or language-wise accuracy results are claimed for the proposed benchmark.
 
 
-The repository includes 19 automated tests for deterministic scoring, ambiguity, malformed vectors, simple review indicators, benchmark bookkeeping and remedy arithmetic. They use synthetic vectors and do **not** measure Param 2 accuracy.
+The repository has **21 offline automated tests** for deterministic scoring, ambiguity, malformed vectors, simple review indicators, benchmark bookkeeping, remedy arithmetic and saved-run revision comparison. They use synthetic vectors and do **not** measure Param 2 accuracy.
+
+See [`docs/demo-script.md`](docs/demo-script.md) for a timed judge walkthrough and [`evaluation/annotation/`](evaluation/annotation/) for the empty human-label template and independent annotation protocol. No labels have been invented or added.
 
 The live smoke benchmark contains 16 controlled variants from four developer-authored English/Hindi option sets (original order, stale-key shuffle, rekeyed shuffle and distractor shuffle). The cases are related variants, not 16 independent examination items. The expected mapping/conflict labels are constructed from the fixture. It is a pipeline smoke test, not an independently labeled benchmark or evidence of multilingual superiority.
 
@@ -101,6 +104,8 @@ node --check web/lab.js
 ## Inspiration and provenance
 
 The product is motivated by the public record of multilingual examination disputes, including the NEET-UG 2018 Tamil translation case. The Supreme Court set aside the Madras High Court's across-the-board 196-mark remedy; SameMark therefore presents remedy arithmetic as conditional scenarios and never labels one outcome legally correct. See the [Supreme Court judgment](https://api.sci.gov.in/supremecourt/2018/25770/25770_2018_Judgement_22-Nov-2018.pdf).
+
+Further sourced cases and the impact roadmap—including NEET-UG Bengali, MHT-CET and KPSC—are documented in [verified exam cases and roadmap](docs/verified-exam-cases-and-roadmap.md). These incidents motivate the workflow; they do not validate SameMark's accuracy.
 
 For researched Devpost winner patterns and the next recommended USP, see [competitive inspiration](docs/competitive-inspiration.md). The credits cover Transcribify, Dasko, Conduit and EmoLens, and distinguish them from adjacent non-winner Exam Proof. SameMark borrows user-centered storytelling, visible uncertainty and human control—not their model stacks.
 

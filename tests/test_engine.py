@@ -1,7 +1,7 @@
 import sys, unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from engine import align,replay,analyse,validate
+from engine import align,replay,analyse,validate,regression
 class Scoring(unittest.TestCase):
  def setUp(self):
   self.v=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]]
@@ -26,4 +26,13 @@ class Scoring(unittest.TestCase):
   with self.assertRaises(ValueError):validate(self.q)
  def test_invalid_manual_mapping(self):
   with self.assertRaises(ValueError):replay([0,0,2,3],1,1)
+ def test_revision_regression_diffs_recorded_indicators(self):
+  old={'flags':['A','stems differ'],'replay':[{'a':0,'b':1,'different':True}]}
+  new={'flags':['A','new warning'],'replay':[{'a':0,'b':1,'different':False},{'a':2,'b':3,'different':True}]}
+  d=regression(old,new)
+  self.assertEqual(d['resolved_flags'],['stems differ'])
+  self.assertEqual(d['persistent_flags'],['A'])
+  self.assertEqual(d['new_flags'],['new warning'])
+  self.assertEqual(d['resolved_credit_differences'],[{'a':0,'b':1}])
+  self.assertEqual(d['new_credit_differences'],[{'a':2,'b':3}])
 if __name__=='__main__':unittest.main()
