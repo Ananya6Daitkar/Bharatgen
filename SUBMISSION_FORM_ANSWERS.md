@@ -12,7 +12,7 @@ When an examination is offered in multiple languages or booklet layouts, transla
 
 **What does the project do?**
 
-SameMark sends the two stems and eight answer choices to BharatGen Param 2 Embedding, ranks the 24 possible one-to-one choice mappings by cosine similarity, and replays the supplied keys against the proposed mapping. It shows the similarity matrix, plausible alternatives, simple review flags and potential credit differences. A human reviewer confirms or leaves the mapping unresolved; decisions and evidence can be exported. Its deterministic remedy simulator compares conditional scoring scenarios after explicit reviewer approval.
+SameMark sends the two stems and eight answer choices to BharatGen Param 2 Embedding, ranks the 24 possible one-to-one choice mappings by cosine similarity, and replays the supplied keys against the proposed mapping. It shows the similarity matrix, plausible alternatives, simple review flags and potential credit differences. CSV imports can be audited sequentially as a paper, with item-level review links and a review-completeness report. A human reviewer confirms or leaves mappings unresolved; decisions and evidence can be exported. Its deterministic remedy simulator compares conditional scoring scenarios after explicit reviewer approval.
 
 **Intended users**
 

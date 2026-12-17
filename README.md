@@ -11,7 +11,7 @@ It is built for examination authorities, assessment teams, bilingual subject-mat
 - Replay the configured answer keys against the proposed mapping and highlight pairs with different credit.
 - Flag duplicate choices, selected negation/qualifier terms, differing stem numbers, option-to-stem literal overlap and low/ambiguous similarity for human review.
 - Keep run history and reviewer decisions locally; export JSON/CSV audit records.
-- Import up to 200 paired questions from CSV and download a template.
+- Import up to 200 paired questions from CSV and run a sequential paper-level audit with an issue summary, per-item review links, completeness status and JSON export.
 - Try a deterministic scoring replay and a reviewer-approved remedy counterfactual without an API call.
 
 ### USP implementation status
@@ -27,7 +27,7 @@ It is built for examination authorities, assessment teams, bilingual subject-mat
 
 ### Deliberate limits
 
-The current form accepts one pair of four-option questions at a time. CSV can hold a batch, but analyses are run one question at a time. It does not ingest PDFs/images, perform OCR, translate, solve questions, estimate candidate rank impact, collect student objections, maintain a verified incident database, or run an automatic publication gate. Negation/number/unit/literal checks have limited language coverage. The similarity thresholds are provisional and uncalibrated. Every proposed match and remedy requires human review.
+The single-question form accepts one pair at a time. CSV paper audits run imported pairs sequentially (up to 200) and preserve each result in history; there is no PDF/image ingestion or OCR. It does not ingest PDFs/images, perform OCR, translate, solve questions, estimate candidate rank impact, collect student objections, maintain a verified incident database, or run an automatic publication gate. Negation/number/unit/literal checks have limited language coverage. The similarity thresholds are provisional and uncalibrated. Every proposed match and remedy requires human review.
 
 ## Run locally
 

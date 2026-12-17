@@ -17,9 +17,9 @@ Adjacent project: [Exam Proof](https://devpost.com/software/exam-proof) describe
 
 ### Paper-level multilingual scoring-parity gate
 
-Current SameMark can compare one four-choice pair, record a reviewer decision and simulate four single-question remedies. CSV can contain multiple pairs, but the reviewer selects and runs questions individually; there is no paper-wide gate.
+SameMark now runs imported question pairs sequentially, summarizes issue states, links to each item for review, exports the paper audit and shows whether each item has a resolved reviewer decision. The gate is a review-completeness check, not an automatic fairness verdict.
 
-The next build should:
+The paper-level gate now implements:
 
 1. Run every imported question pair and show overall counts for likely mapping changes, potential key/credit differences, weak matches and unresolved items.
 2. Open each issue with its two language versions, proposed option mapping, actual answer keys, score consequence, similarity evidence and reason for the review flag.
