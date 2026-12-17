@@ -4,7 +4,7 @@ Status reflects the local project audit on 17 December 2026. **PASS** means veri
 
 | Requirement | Status | Evidence / action |
 |---|---|---|
-| Public GitHub repository | PASS | Target repository is `https://github.com/Ananya6Daitkar/Bharatgen`; source package is being pushed from this submission. Verify the public page after push. |
+| Public GitHub repository | PASS | Pushed and verified public at `https://github.com/Ananya6Daitkar/Bharatgen` (branch `main`, commit `6fb0205`). |
 | Organized, functional source | PASS | Python standard-library server, browser client, evaluation scripts, docs and tests are packaged. 18/18 offline tests pass. |
 | README overview and use case | PASS | README covers problem, users, setup, architecture, limitations and product flow. |
 | Every model call and sole-model compliance | PASS | Audited the app source: one fixed BharatGen Param 2 embeddings endpoint/model; no alternate AI provider or fallback. The code uses deterministic Python for scoring and checks. |
