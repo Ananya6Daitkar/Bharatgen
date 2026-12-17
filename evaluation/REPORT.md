@@ -1,19 +1,29 @@
 # SameMark evaluation status
 
-**Status: PENDING live API run.** No Param 2 outputs, measured accuracy or product-user results are currently included. A live request was attempted and returned HTTP 403 before any case completed. Diagnosis found Cloudflare returns error 1010 to Python’s default user-agent; an unauthenticated method probe with `SameMark/1.0` reached the endpoint. Updated code applies that app user-agent, verifies the credential on connection, and keeps TLS verification enabled. Restart and re-entry are needed before rerunning; no case result is claimed.
+**Live API smoke run completed 17 December 2026.** The verified event API returned embeddings for all 16 controlled variants using `param2-embedding`. Raw case outcomes and derived metrics are in [live-results/2026-12-17](live-results/2026-12-17/README.md).
 
-## Offline checks
+## Measured live results
 
-`python3 -m unittest discover -s tests -v` completed **19/19 passing** on 17 December 2026. These tests use synthetic vectors and deterministic fixtures. `node --check web/app.js` and `node --check web/lab.js` also pass. These are engineering checks, not model-accuracy results.
+- Exact mapping: **16/16 (100%)**.
+- Position-only baseline: **4/16 (25%)**, derived from the constructed permutations.
+- Controlled conflict detection: **4 true positives, 0 false positives, 0 false negatives, 12 true negatives**.
+- Mapping failures: **none**.
+- Review states: 2 no-conflict, 2 possible conflict, 1 layout difference, 8 needs bilingual review, 3 unresolved wording.
 
-## Live smoke benchmark design
+All 16 model mappings matched the fixture gold. This is a single live run on four developer-authored English/Hindi base sets repeated across four layouts. The fixtures and labels are not independently adjudicated, and the variants are not independent. These scores are a pipeline smoke test only; do not present them as validated multilingual accuracy, broad generalization or proof of translation equivalence. The 8 mandatory-review states and 3 unresolved-wording states illustrate that exact mapping does not remove the need for reviewers. Similarity thresholds remain uncalibrated.
 
-`benchmark.py` builds 16 variants from four developer-authored English/Hindi option sets. Each base item appears in four layouts: original, stale-key shuffle, correctly rekeyed shuffle and distractor-only shuffle. The constructed labels include four scoring-conflict cases and twelve no-conflict controls. Variants share four base items, so they are not independent observations. The fixtures do not test translation quality and are not independently adjudicated examination questions.
+## Reproduce
 
-The position-only baseline is derived from the fixture permutation by construction. It is not a measured model baseline. Exact mapping accuracy and scoring-conflict detection are separate metrics; a proposed discrepancy is not a verified scoring defect.
+Start the local app with `python3 server.py`, enter the event key through **Model connection**, and run `python3 evaluation/live.py`. The runner waits for verified API access, writes one JSONL row per completed case under a timestamped `evaluation/run-*` directory and prints each mapping outcome. Then run:
 
-## Run and report
+```sh
+python3 evaluation/metrics.py evaluation/run-*/cases.jsonl
+```
 
-Start the local app with `python3 server.py`, enter the event key through **Model connection**, then run `python3 evaluation/live.py` from this directory. It writes one JSONL row per completed case and `report.json` under a timestamped `evaluation/run-*` folder. If a request fails, it writes `error.txt`; an incomplete run must not be summarized as 16-case accuracy. Run `python3 evaluation/metrics.py evaluation/run-*/cases.jsonl` to produce `metrics.json` from recorded rows.
+The committed `live-results/2026-12-17/` files are the actual run outputs, not generated test fixtures. Failed/incomplete runs should remain clearly labeled and must not be used as complete accuracy scores.
 
-Extend evaluation with independent bilingual reviewers, more base questions, Marathi and code-mixed data, and hard controls for negation, quantities, unit changes, duplicates, ambiguous synonyms, altered stems and invalid mappings before tuning thresholds. Split by base question before tuning. Report actual model ID, endpoint, latency and complete failures alongside scores. Do not infer population performance from this fixture.
+## Benchmark design limits
+
+`benchmark.py` builds 16 variants from four developer-authored English/Hindi option sets. Each base item appears in four layouts: original, stale-key shuffle, correctly rekeyed shuffle and distractor-only shuffle. The labels include four scoring-conflict cases and twelve no-conflict controls. This is not a representative examination sample. It does not test translation correctness, answer leakage detection accuracy or other languages. The position-only baseline is derived from the fixture permutation and is not an independent system.
+
+Next evaluation work: build a small set independently reviewed by bilingual subject experts; include Marathi, code-mixed, negation, quantity/unit, duplicate, ambiguous-synonym, altered-stem and invalid-mapping controls; split by base question before threshold tuning; report latency and any abstention/error cases.
