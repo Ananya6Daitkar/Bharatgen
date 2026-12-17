@@ -38,18 +38,21 @@ def api_tls_context():
             return ssl.create_default_context(cafile=ca_file)
     return ssl.create_default_context()
 
-def embeddings(texts):
+def embeddings(texts, bypass_cache=False):
     endpoint=os.getenv('PARAM2_ENDPOINT','');model=os.getenv('PARAM2_MODEL','');key=os.getenv('PARAM2_API_KEY','')
     if not endpoint or not model or not key:raise ValueError('Param 2 access is not configured. Save the endpoint, model and key in the local .env file.')
     if os.getenv('PARAM2_FORMAT_CONFIRMED')!='openai':raise ValueError('Confirm the event request format before enabling this adapter.')
     if endpoint!=ALLOWED_ENDPOINT or model!='param2-embedding':raise ValueError('Unapproved model endpoint or model')
     hashes=[hashlib.sha256(json.dumps([endpoint,model,t],ensure_ascii=False).encode()).hexdigest() for t in texts]
     known={};missing={}
-    with db() as c:
-        for h,t in zip(hashes,texts):
-            row=c.execute('SELECT vector FROM vectors WHERE hash=?',(h,)).fetchone()
-            if row:known[h]=json.loads(row['vector'])
-            else:missing[h]=t
+    if bypass_cache:
+        missing=dict(zip(hashes,texts))
+    else:
+        with db() as c:
+            for h,t in zip(hashes,texts):
+                row=c.execute('SELECT vector FROM vectors WHERE hash=?',(h,)).fetchone()
+                if row:known[h]=json.loads(row['vector'])
+                else:missing[h]=t
     if missing:
         req=urllib.request.Request(endpoint,data=json.dumps({'model':model,'input':list(missing.values())}).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+key,'User-Agent':'SameMark/1.0'},method='POST')
         try:
@@ -63,7 +66,9 @@ def embeddings(texts):
         for v in vv:unit(v)
         if len({len(v) for v in vv})!=1:raise ValueError('Inconsistent vector dimensions')
         with db() as c:
-            for h,v in zip(missing,vv):known[h]=v;c.execute('INSERT OR REPLACE INTO vectors VALUES (?,?)',(h,json.dumps(v)))
+            for h,v in zip(missing,vv):
+                known[h]=v
+                if not bypass_cache:c.execute('INSERT OR REPLACE INTO vectors VALUES (?,?)',(h,json.dumps(v)))
     return [known[h] for h in hashes],{'new_texts':len(missing),'cached_texts':len(texts)-len(missing),'model':model,'total_texts':len(texts),'input_scope':'options and stems'}
 
 sample={'id':'wind-01','lang_a':'English','lang_b':'Hindi','stem_a':'Which source generates electricity from moving air?','stem_b':'चलती हवा से कौन सा स्रोत बिजली पैदा करता है?','a':['Solar energy','Wind energy','Hydropower','Geothermal energy'],'b':['पवन ऊर्जा','सौर ऊर्जा','जलविद्युत','भू-तापीय ऊर्जा'],'mode':'shared','key_a':1,'key_b':1,'source':'SameMark illustrative practice question','stems_confirmed':False}
@@ -94,7 +99,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not key or len(key)>4096:raise ValueError('Enter a valid API key')
                 os.environ['PARAM2_API_KEY']=key
                 os.environ['PARAM2_API_VERIFIED']='false'
-                embeddings(['SameMark Param 2 connection verification'])
+                embeddings(['SameMark Param 2 connection verification'],bypass_cache=True)
                 os.environ['PARAM2_API_VERIFIED']='true'
                 return self.send({'configured':True})
             if self.path=='/api/import':

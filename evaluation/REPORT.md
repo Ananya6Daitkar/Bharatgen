@@ -16,6 +16,12 @@ The requested 300 validated multilingual **base** items have not been assembled.
 
 All 16 model mappings matched the fixture gold. This is a single live run on four developer-authored English/Hindi base sets repeated across four layouts. The fixtures and labels are not independently adjudicated, and the variants are not independent. These scores are a pipeline smoke test only; do not present them as validated multilingual accuracy, broad generalization or proof of translation equivalence. The 8 mandatory-review states and 3 unresolved-wording states illustrate that exact mapping does not remove the need for reviewers. Similarity thresholds remain uncalibrated.
 
+## Fresh uncached live rerun — 17 December 2026
+
+After the connection check was corrected to bypass cached vectors, the current key was verified with a real request and the 16-case suite was rerun. All **16/16 mappings were exact**. The run sent 34 distinct option/stem texts to Param 2 as fresh inputs; 126 inputs across later variants reused those same valid vectors. To force fresh hashes without changing wording, the test added a trailing newline to each text. Raw outcomes and metrics are in [live-results/2026-12-17-uncached-rerun](live-results/2026-12-17-uncached-rerun/README.md).
+
+On the constructed conflict labels, this rerun produced 4 true positives, 0 false positives, 0 false negatives and 12 true negatives (precision 1.00, recall 1.00 for this smoke set only). Review outcomes were 4 no-conflict, 2 possible scoring conflict, 2 layout difference and 8 needs bilingual review. These remain controlled pipeline checks on the same four developer-authored English/Hindi base sets, not independent validation or a basis for broader accuracy claims.
+
 ## Reproduce
 
 Start the local app with `python3 server.py`, enter the event key through **Model connection**, and run `python3 evaluation/live.py`. The runner waits for verified API access, writes one JSONL row per completed case under a timestamped `evaluation/run-*` directory and prints each mapping outcome. Then run:
