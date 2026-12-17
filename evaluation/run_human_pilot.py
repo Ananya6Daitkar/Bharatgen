@@ -4,6 +4,7 @@ No model-derived labels are accepted. The source labels must first be frozen in
 adjudicated_labels.jsonl with agreement/adjudicated status.
 """
 import json
+import hashlib
 import math
 import time
 from datetime import datetime, timezone
@@ -50,15 +51,42 @@ def validate_gold(preview, labels):
             raise ValueError(f"Case {cid} has an invalid gold mapping")
         if row.get("stem_equivalent") not in ("yes", "no", "uncertain"):
             raise ValueError(f"Case {cid} has no stem-equivalence judgment")
+        if row.get("ambiguous") not in ("yes", "no", "uncertain"):
+            raise ValueError(f"Case {cid} has no final ambiguity judgment")
+        if row.get("gold_mapping") is None and row["ambiguous"] == "no":
+            raise ValueError(f"Case {cid} has no mapping but is marked unambiguous")
         if not row.get("reviewer1_id") or not row.get("reviewer2_id"):
             raise ValueError(f"Case {cid} is missing independent reviewer IDs")
         if row["reviewer1_id"] == row["reviewer2_id"]:
             raise ValueError(f"Case {cid} must have two distinct reviewers")
+        for reviewer in ("reviewer1", "reviewer2"):
+            stem_label = row.get(f"{reviewer}_stem_equivalent")
+            ambiguous = row.get(f"{reviewer}_ambiguous")
+            mapping_label = row.get(f"{reviewer}_mapping")
+            confidence = row.get(f"{reviewer}_confidence")
+            if stem_label not in ("yes", "no", "uncertain"):
+                raise ValueError(f"Case {cid} is missing {reviewer}'s stem judgment")
+            if ambiguous not in ("yes", "no", "uncertain"):
+                raise ValueError(f"Case {cid} is missing {reviewer}'s ambiguity judgment")
+            if mapping_label is not None and (not isinstance(mapping_label, list) or sorted(mapping_label) != [0, 1, 2, 3]):
+                raise ValueError(f"Case {cid} has an invalid {reviewer} mapping")
+            if mapping_label is None and ambiguous == "no" and stem_label == "yes":
+                raise ValueError(f"Case {cid} has no {reviewer} mapping but is marked unambiguous")
+            try:
+                confidence = int(confidence)
+            except (TypeError, ValueError):
+                confidence = 0
+            if confidence not in range(1, 6):
+                raise ValueError(f"Case {cid} needs {reviewer} confidence from 1 to 5")
         if row["adjudication_status"] == "agreement":
             if row.get("reviewer1_mapping") != row.get("reviewer2_mapping") or row.get("gold_mapping") != row.get("reviewer1_mapping"):
                 raise ValueError(f"Case {cid} is marked agreement but reviewer labels differ")
             if row.get("reviewer1_stem_equivalent") != row.get("reviewer2_stem_equivalent") or row.get("stem_equivalent") != row.get("reviewer1_stem_equivalent"):
                 raise ValueError(f"Case {cid} is marked agreement but stem labels differ")
+            if row.get("reviewer1_ambiguous") != row.get("reviewer2_ambiguous") or row.get("ambiguous") != row.get("reviewer1_ambiguous"):
+                raise ValueError(f"Case {cid} is marked agreement but ambiguity labels differ")
+            if row.get("ambiguous") not in ("yes", "no", "uncertain"):
+                raise ValueError(f"Case {cid} has no final ambiguity judgment")
         elif not str(row.get("adjudication_notes", "")).strip():
             raise ValueError(f"Case {cid} needs a recorded adjudication note")
         by_id[cid] = row
@@ -103,32 +131,52 @@ def run():
     output_dir = ROOT / "human-pilot-runs" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     output_dir.mkdir(parents=True)
     outcomes = []
-    for row in preview:
-        q = {
-            "id": row["case_id"], "lang_a": "English", "lang_b": "Hindi",
-            "stem_a": row["stem_a"], "stem_b": row["stem_b"],
-            "a": row["choices_a"], "b": row["choices_b"],
-            "mode": "shared", "key_a": 0, "key_b": 0,
-            "source": "BharatGen BhashaBench-Multi CC BY 4.0; blind human pilot",
-            "stems_confirmed": True,
-        }
-        response = request("/api/analyse", {"question": q})
-        result = response["result"]
-        label = gold[row["case_id"]]
-        predicted = result["best"]["mapping"]
-        eligible = label["stem_equivalent"] == "yes" and label.get("gold_mapping") is not None
-        outcomes.append({
-            "case_id": row["case_id"], "base_item_id": row["base_item_id"],
-            "gold_mapping": label.get("gold_mapping"), "predicted_mapping": predicted,
-            "eligible_for_accuracy": eligible,
-            "exact": predicted == label.get("gold_mapping") if eligible else None,
-            "matrix": result["matrix"], "score_gap": result["gap"],
-            "model": result["model_call"]["model"],
-            "new_texts": result["model_call"]["new_texts"],
-            "cached_texts": result["model_call"]["cached_texts"],
-            "review_status": result["status"],
-        })
-        print(row["case_id"], "eligible" if eligible else "unscored", "exact" if outcomes[-1]["exact"] else "review", flush=True)
+    manifest = {
+        "status": "RUNNING", "created_at": datetime.now(timezone.utc).isoformat(),
+        "model": status.get("model"), "dataset": "BharatGen BhashaBench-Multi CC BY 4.0",
+        "preview_sha256": hashlib.sha256(PREVIEW.read_bytes()).hexdigest(),
+        "gold_sha256": hashlib.sha256(GOLD.read_bytes()).hexdigest(),
+        "case_count": len(preview), "completed_cases": 0,
+        "limitations": ["20-item pilot only", "upstream automated translation disclosed", "not validation on official exam booklet translations"],
+    }
+    (output_dir / "run_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    try:
+        for row in preview:
+            q = {
+                "id": row["case_id"], "lang_a": "English", "lang_b": "Hindi",
+                "stem_a": row["stem_a"], "stem_b": row["stem_b"],
+                "a": row["choices_a"], "b": row["choices_b"],
+                "mode": "shared", "key_a": 0, "key_b": 0,
+                "source": "BharatGen BhashaBench-Multi CC BY 4.0; blind human pilot",
+                "stems_confirmed": True,
+            }
+            response = request("/api/analyse", {"question": q})
+            result = response["result"]
+            label = gold[row["case_id"]]
+            predicted = result["best"]["mapping"]
+            eligible = label["stem_equivalent"] == "yes" and label.get("gold_mapping") is not None
+            outcomes.append({
+                "case_id": row["case_id"], "base_item_id": row["base_item_id"],
+                "gold_mapping": label.get("gold_mapping"), "predicted_mapping": predicted,
+                "eligible_for_accuracy": eligible,
+                "exact": predicted == label.get("gold_mapping") if eligible else None,
+                "matrix": result["matrix"], "score_gap": result["gap"],
+                "model": result["model_call"]["model"],
+                "new_texts": result["model_call"]["new_texts"],
+                "cached_texts": result["model_call"]["cached_texts"],
+                "review_status": result["status"],
+            })
+            with (output_dir / "cases.jsonl").open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(outcomes[-1], ensure_ascii=False) + "\n")
+                stream.flush()
+            print(row["case_id"], "eligible" if eligible else "unscored", "exact" if outcomes[-1]["exact"] else "review", flush=True)
+            manifest["completed_cases"] = len(outcomes)
+            (output_dir / "run_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    except Exception as error:
+        manifest["status"] = "FAILED_INCOMPLETE"
+        manifest["error"] = str(error)
+        (output_dir / "run_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        raise
 
     scored = [r for r in outcomes if r["eligible_for_accuracy"]]
     correct = sum(r["exact"] for r in scored)
@@ -145,6 +193,9 @@ def run():
         "cases": outcomes,
     }
     (output_dir / "actual_outputs.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    manifest["status"] = report["status"]
+    manifest["completed_cases"] = len(outcomes)
+    (output_dir / "run_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(f"{correct}/{len(scored)} exact on adjudicated cases; output: {output_dir}", flush=True)
 
 

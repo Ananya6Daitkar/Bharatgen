@@ -12,10 +12,10 @@ Status reflects the local project audit on 17 December 2026. **PASS** means veri
 | Evaluation queries and expected/product outputs | PASS | The 16-case controlled fixture and live runner are included. |
 | Actual Param 2 outputs / accuracy | PASS | A complete live run recorded 16/16 exact mappings and 4/4 constructed conflicts with 0/12 control false positives. Raw outputs/metrics are committed in `evaluation/live-results/2026-12-17/`. This is a tiny smoke fixture, not independently validated accuracy. |
 | USP scope | FAIL | Core bilingual review and one-question remedy simulation work; the digital twin, cohort scoring, collective objection intelligence and verified error memory are not implemented. Leakage/crash indicators are partial and uncalibrated. |
-| Independent evaluation dataset / languages | FAIL | Current live smoke fixture has four developer-authored English/Hindi base items; it is not independently labeled and does not establish accuracy. Add reviewed items and any claimed language coverage. |
-| Major local workflows | PASS | UI provides comparison, a parity evidence card with alternative mapping/scoring outcomes, CSV paper audit, item review links, completeness report/export, history, replay and remedy simulation. Backend tests and JavaScript syntax checks pass; visual browser click-through is not claimed here. |
+| Independent evaluation dataset / languages | FAIL | A 20-item English–Hindi blind-review candidate batch is prepared, but it is upstream machine-translated and no independent labels are frozen. The four-item live smoke fixture does not establish accuracy. |
+| Major local workflows | PASS | UI provides comparison, parity evidence with alternative mappings and conditional score impacts, CSV paper audit with evidence-rich export, item review links, completeness report/export, history, replay, remedy simulation, and the blind-review preview. Backend tests and JavaScript syntax checks pass; visual browser click-through is not claimed here. |
 | Judge-ready end-to-end walkthrough | PASS | A timed script is available in `docs/demo-script.md`; it explicitly distinguishes synthetic illustration, cached/fresh API use, reviewer action, revision comparison and measured-evidence limits. |
-| Independent multilingual ground truth | FAIL | The 16 live cases are constructed smoke variants, not independently labeled evidence. A reviewer template, protocol and official source register are in `evaluation/annotation/`; paired item access/rights checks and qualified reviewers are still needed. |
+| Independent multilingual ground truth | FAIL | Two separate reviewer exports, agreement merge, adjudication checks and a checkpointed Param 2 runner are implemented. The actual human reviews and rights-cleared primary paired exam items are still missing. |
 | Public live demo | PENDING | No production deployment was configured or verified. A local development server is not a public demo. Deploy only with server-side secrets and then verify workflows. |
 | Presentation link | PENDING | No current verified submission-ready presentation URL. Do not use the prior draft deck as measured-results evidence. |
 | Devpost inspiration | PASS | README links researched Devpost inspiration; `docs/competitive-inspiration.md` names verified winners, distinguishes adjacent Exam Proof without a shown award, and records which design lessons can be adapted within Param 2-only rules. |
@@ -26,10 +26,11 @@ Status reflects the local project audit on 17 December 2026. **PASS** means veri
 
 ## Manual inputs still needed
 
-1. Enter the event API key in the local app and complete the 16-case live run; preserve every case and error.
-2. Provide exact team name, certificate names, lead contact details, team background, attendance mode and age/declaration details required by the official form.
-3. Add a verified live-demo URL and presentation URL if available.
-4. Recheck the official submission page and submit before the event deadline. This repository push does not submit the entry.
+1. Recruit a second fluent English–Hindi reviewer. Each reviewer should independently finish the 20-item preview in a separate browser profile and export their labels; resolve disagreements with notes. Specialized items can be marked uncertain. A doctorate is not required.
+2. Obtain organizer confirmation that the disclosed upstream-machine-translated candidate batch is acceptable for a secondary pilot, or substitute rights-cleared official paired papers for a primary claim.
+3. After the labels are frozen, run `python3 evaluation/run_human_pilot.py` against the connected local Param 2 app and include only the generated results; do not turn this candidate batch into a primary exam-accuracy claim.
+4. Provide exact team name, certificate names, lead contact details, team background, attendance mode and age/declaration details required by the official form.
+5. Add a verified live-demo URL and presentation URL if available, then recheck the official form and submit. This repository push does not submit the entry.
 
 ## Reproduction
 

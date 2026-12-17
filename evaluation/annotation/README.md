@@ -29,3 +29,15 @@ This template is empty by design. It contains no invented exam questions or gold
 - Publish only content allowed by the recorded rights basis. If items cannot be redistributed, publish hashes, locators and derived aggregate results instead.
 
 The current repository has no independently adjudicated cases entered in this file. The live 16-case run remains a controlled smoke test.
+
+## Interactive review and merge
+
+Start SameMark and open `http://127.0.0.1:8775/review-preview`. Each reviewer should use a distinct pseudonym and a separate browser profile/session, review without seeing the other person's export, then download their JSON. A doctorate is not required: reviewers should be fluent in both languages; when a specialized term is outside their expertise, mark the mapping or stem uncertain and leave a note.
+
+After both exports are available, merge them locally:
+
+```sh
+python3 evaluation/annotation/merge_reviews.py reviewer1.json reviewer2.json evaluation/annotation/adjudicated_labels.jsonl
+```
+
+The merge tool marks matching judgments as `agreement`; any disagreement remains `needs_adjudication` with no gold mapping. Resolve those cases with written notes before running `python3 evaluation/run_human_pilot.py`. The runner rejects incomplete, single-reviewer, non-adjudicated or inconsistent labels. Reviewer exports and finalized gold labels are git-ignored to protect personal notes and prevent accidental publication.

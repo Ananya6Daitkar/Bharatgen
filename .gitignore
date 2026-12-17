@@ -6,3 +6,7 @@ evaluation/run-*/
 data/
 *.pyc
 .DS_Store
+evaluation/human-pilot-runs/
+evaluation/annotation/samemark-review-*.json
+evaluation/annotation/adjudicated_labels.jsonl
+evaluation/annotation/adjudicated_labels_draft.jsonl
