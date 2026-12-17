@@ -75,7 +75,7 @@ sample={'id':'wind-01','lang_a':'English','lang_b':'Hindi','stem_a':'Which sourc
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def send(self,data,status=200,ctype='application/json'):
-        body=json.dumps(data,ensure_ascii=False).encode() if ctype=='application/json' else data
+        body=(data if isinstance(data,bytes) else json.dumps(data,ensure_ascii=False).encode()) if ctype=='application/json' else data
         self.send_response(status);self.send_header('Content-Type',ctype+'; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(body)
     def do_GET(self):
         if self.path=='/api/status':return self.send({'configured':all(os.getenv(k) for k in ['PARAM2_ENDPOINT','PARAM2_MODEL','PARAM2_API_KEY']) and os.getenv('PARAM2_FORMAT_CONFIRMED')=='openai' and os.getenv('PARAM2_API_VERIFIED')=='true','model':os.getenv('PARAM2_MODEL','Not configured'),'sample':sample})
@@ -85,9 +85,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/api/audit':
             with db() as c:r=[dict(x) for x in c.execute('SELECT * FROM runs ORDER BY created')];reviews=[dict(x) for x in c.execute('SELECT * FROM reviews ORDER BY created')]
             return self.send({'runs':r,'reviews':reviews,'scope':'Draft review evidence, not certification'})
-        name={'/replay':'replay.html','/':'index.html','/lab.js':'lab.js','/app.js':'app.js','/style.css':'style.css'}.get(self.path)
+        name={'/replay':'replay.html','/':'index.html','/lab.js':'lab.js','/app.js':'app.js','/style.css':'style.css','/review-preview':'review-preview.html','/review-preview.js':'review-preview.js','/review-data.json':'review-data.json'}.get(self.path)
         if not name:return self.send({'error':'Not found'},404)
-        self.send((ROOT/'web'/name).read_bytes(),ctype={'replay.html':'text/html','index.html':'text/html','lab.js':'application/javascript','app.js':'application/javascript','style.css':'text/css'}[name])
+        types={'replay.html':'text/html','index.html':'text/html','lab.js':'application/javascript','app.js':'application/javascript','style.css':'text/css','review-preview.html':'text/html','review-preview.js':'application/javascript','review-data.json':'application/json'}
+        self.send((ROOT/'web'/name).read_bytes(),ctype=types[name])
     def do_POST(self):
         if self.headers.get('Origin') and self.headers['Origin'] not in (f'http://127.0.0.1:{PORT}',f'http://localhost:{PORT}'):return self.send({'error':'Origin rejected'},403)
         try:
