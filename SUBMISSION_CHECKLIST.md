@@ -4,7 +4,7 @@ Status reflects the local project audit on 17 December 2026. **PASS** means veri
 
 | Requirement | Status | Evidence / action |
 |---|---|---|
-| Public GitHub repository | PENDING | The existing public repository is available at `https://github.com/Ananya6Daitkar/Bharatgen`; this V2 implementation is currently on local branch `codex/samemark-v2` and must be pushed before it is part of the public submission. |
+| Public GitHub repository | PASS | The V2 implementation is pushed to the public branch [`codex/samemark-v2`](https://github.com/Ananya6Daitkar/Bharatgen/tree/codex/samemark-v2). The repository's default branch remains unchanged until the team chooses to merge it. |
 | Organized, functional source | PASS | Python standard-library server, browser client, evaluation scripts, docs and tests are packaged. Offline tests are run for the latest commit before submission. |
 | README overview and use case | PASS | README covers problem, users, setup, architecture, limitations and product flow. |
 | Every model call and sole-model compliance | PASS | Audited the app source: one fixed BharatGen Param 2 embeddings endpoint/model; no alternate AI provider or fallback. The code uses deterministic Python for scoring and checks. |
@@ -30,7 +30,7 @@ Status reflects the local project audit on 17 December 2026. **PASS** means veri
 2. Obtain organizer confirmation that the disclosed upstream-machine-translated candidate batch is acceptable for a secondary pilot, or substitute rights-cleared official paired papers for a primary claim.
 3. After the labels are frozen, run `python3 evaluation/run_human_pilot.py` against the connected local Param 2 app and include only the generated results; do not turn this candidate batch into a primary exam-accuracy claim.
 4. Provide exact team name, certificate names, lead contact details, team background, attendance mode and age/declaration details required by the official form.
-5. Push the reviewed V2 branch to the public repository; add a verified live-demo URL and presentation URL if available, then recheck the official form and submit. This repository push does not submit the entry.
+5. Review and merge the V2 branch if desired; add a verified live-demo URL and presentation URL if available, then recheck the official form and submit. The branch push does not submit the entry.
 
 ## Reproduction
 
