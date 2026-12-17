@@ -2,24 +2,24 @@
 
 This walkthrough uses the app's existing illustrative practice question. It demonstrates workflow, not measured accuracy or a real examination incident. Connect Param 2 before the demo. Watch the on-screen cache/new-text counts and describe them accurately; a cached vector is a real earlier Param 2 output, but it is not a fresh API request during the demo.
 
-## 0:00–0:25 — State the user problem
+## 0:00–0:40 — Start with the documented student impact
 
-“Exam authorities publish questions in multiple languages and booklet layouts. If option meaning and answer-key position drift apart, students can face different scoring. SameMark helps bilingual reviewers inspect this risk before relying on a paper.”
+Start on the home screen's **Start here** panel. Say: “A reported Punjab teacher-eligibility exam dispute described the same answer at different option positions across English and Punjabi. The candidate received credit for the Punjabi response but still fell short of the qualifying score. SameMark is designed to help exam teams inspect this kind of alignment and scoring risk before relying on a paper.” Open **Explore the documented case** and select the scoring rule to show the conditional difference. This replay is a deterministic reconstruction of the case description; it does not run Param 2 or establish that SameMark would have prevented the dispute.
 
-## 0:25–1:15 — Compare one bilingual item
+## 0:40–1:30 — Show how SameMark checks a practice pair
 
-1. In Review workspace, click **Load example**.
-2. State that the built-in English/Hindi item is synthetic and intentionally illustrates an option-order/key mismatch.
+1. Return to Review workspace and choose **Try a practice example**.
+2. State that the built-in English/Hindi item is synthetic and intentionally illustrates an option-order/key mismatch; it is not the court case.
 3. Click **Compare with Param 2**. Point to the proposed mapping, cosine matrix and Parity Evidence Card. Explain that the model compares meanings while deterministic code enumerates mappings and replays the supplied keys.
 4. Point out any uncertainty or review flags. Do not call a similarity value a probability or say that a translation is proven correct.
 
-## 1:15–2:00 — Show human review and scoring evidence
+## 1:30–2:10 — Show human review and scoring evidence
 
 1. Select a mapping after checking each bilingual option.
 2. Enter a short reason identifying what was checked, then save the reviewer decision.
 3. Open the deterministic replay/remedy simulator only as a conditional scenario. Explain that it does not decide the legally correct remedy or estimate candidate ranks.
 
-## 2:00–2:40 — Show correction and regression
+## 2:10–2:40 — Show correction and regression
 
 1. Use **Create a draft in matched order**, preserve the question ID, review the answer key and compare again.
 2. Open Revision history and choose the earlier and revised runs, then compare them.

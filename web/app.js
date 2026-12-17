@@ -18,7 +18,7 @@ function renderResult(r,id,q){
  $('#restore-order').onclick=()=>{const m=letters.map((_,i)=>Number($('#map'+i).value));if(new Set(m).size!==4||m.includes(-1))return notice('Resolve all four matches before creating a reordered draft.');const draft=structuredClone(q);draft.b=m.map(j=>q.b[j]);if(draft.mode==='separate')draft.key_b=m.indexOf(q.key_b);load(draft);notice('Reordered draft created. Check its key, then compare again. The previous run is preserved.');window.scrollTo({top:0,behavior:'smooth'})}
 }
 $('#run').onclick=async()=>{notice('');const q=read();$('#run').disabled=true;$('#run').textContent='Comparing…';$('#results').hidden=true;try{const d=await api('/api/analyse',{question:q,parent:currentRun});renderResult(d.result,d.id,q)}catch(e){notice(e.message)}finally{$('#run').disabled=false;$('#run').textContent='Compare with Param 2 ↗'}};
-$('#sample').onclick=()=>{currentRun=null;load(sample);notice('Illustrative practice question loaded. Confirm the stems before reviewing.');};
+$('#sample').onclick=()=>{currentRun=null;load(sample);notice('Synthetic practice pair loaded below. This is not the court case. Confirm the stems, then connect Param 2 and compare.');document.querySelector('.toolbar').scrollIntoView({behavior:'smooth',block:'start'});};
 for(const id of ['mode','key_a','key_b'])$('#'+id).onchange=markKeys;
 $('#workspace').addEventListener('input',e=>{if(!e.target.closest('#results')){$('#results').hidden=true;currentResult=null}});
 let historyRows=[];

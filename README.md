@@ -7,6 +7,7 @@ It is built for examination authorities, assessment teams, bilingual subject-mat
 ## What works today
 
 - Compare four answer choices in two language versions using BharatGen Param 2 Embedding.
+- Start with a judge-facing problem story and documented Punjab exam dispute, then follow a three-step path: model-proposed alignment, bilingual human review, and conditional scoring replay. The linked court-case replay is a deterministic reconstruction; the built-in comparison item is a separate synthetic practice example.
 - Inspect all 16 cross-language cosine scores and the 24 possible one-to-one mappings.
 - Replay the configured answer keys against the proposed mapping and highlight pairs with different credit.
 - Show a **Parity Evidence Card** with the best mapping, every near-best alternative, conditional credit differences, and the key-blind boundary. Competing mappings that disagree on credit are marked for priority review; similarity remains uncalibrated evidence, never a fairness verdict.
