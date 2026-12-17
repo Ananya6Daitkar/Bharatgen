@@ -61,7 +61,7 @@ The repository includes 19 automated tests for deterministic scoring, ambiguity,
 
 The live smoke benchmark contains 16 controlled variants from four developer-authored English/Hindi option sets (original order, stale-key shuffle, rekeyed shuffle and distractor shuffle). The cases are related variants, not 16 independent examination items. The expected mapping/conflict labels are constructed from the fixture. It is a pipeline smoke test, not an independently labeled benchmark or evidence of multilingual superiority.
 
-**Latest live API smoke run: 16/16 exact mappings; 4/4 controlled stale-key conflicts flagged; 0 false positives across 12 constructed controls.** This is one run on four developer-authored English/Hindi base items repeated across four layouts; labels are constructed, cases are correlated, and the set is not independently reviewed. It is pipeline evidence, not validated accuracy or a generalization claim. See [raw outputs and limitations](evaluation/live-results/2026-12-17/README.md). After entering the API key in the local app, reproduce it with:
+**Latest live API smoke run: 16/16 exact mappings; 4/4 controlled stale-key conflicts flagged; 0 false positives across 12 constructed controls.** This is one run on four developer-authored English/Hindi base items repeated across four layouts; labels are constructed, cases are correlated, and the set is not independently reviewed. Eleven of 16 cases still received a human-review or unresolved-wording status. It is pipeline evidence, not validated accuracy or a generalization claim. See [raw outputs and limitations](evaluation/live-results/2026-12-17/README.md). After entering the API key in the local app, reproduce it with:
 
 ```sh
 cd samemark
