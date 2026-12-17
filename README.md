@@ -1,5 +1,7 @@
 # SameMark
 
+![SameMark storybook illustration of students in an examination hall](docs/samemark-cover.jpg)
+
 **Same meaning. Same mark?** SameMark is a local-first bilingual examination review tool for comparing answer choices across two language versions, checking how a reviewer-approved mapping interacts with answer keys, and recording a traceable human decision.
 
 It is built for examination authorities, assessment teams, bilingual subject-matter reviewers and translators. A Param 2 embedding proposes choice alignments; it does not certify translation quality, solve questions or decide whether a scoring remedy is legally correct.
@@ -108,8 +110,14 @@ The product is motivated by the public record of multilingual examination disput
 
 Further sourced cases and the impact roadmap—including NEET-UG Bengali, MHT-CET and KPSC—are documented in [verified exam cases and roadmap](docs/verified-exam-cases-and-roadmap.md). These incidents motivate the workflow; they do not validate SameMark's accuracy.
 
-For researched Devpost winner patterns and the next recommended USP, see [competitive inspiration](docs/competitive-inspiration.md). The credits cover Transcribify, Dasko, Conduit and EmoLens, and distinguish them from adjacent non-winner Exam Proof. SameMark borrows user-centered storytelling, visible uncertainty and human control—not their model stacks.
 
 ## Submission
+
+### Presentation resources
+
+- [Gemini storybook reference](https://gemini.google.com/share/b290773578593f85b0ca8f13955cd746?skid=37565f6d-1b83-49ca-a0b1-473be6de4b3e)
+- [Canva presentation 1](https://canva.link/yfs72f7oewjasp6)
+- [Canva presentation 2](https://canva.link/o1dovgthiyr0xu0)
+
 
 See [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md) and [SUBMISSION_FORM_ANSWERS.md](SUBMISSION_FORM_ANSWERS.md). They distinguish verified items from details the team still needs to provide. The project is a prototype; no first-prize or deployment claim is made.
